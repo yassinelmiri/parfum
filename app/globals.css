@@ -278,44 +278,54 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid var(-
 @media(prefers-reduced-motion:reduce){.product-rail-track{animation:none!important;transform:none!important}}
 
 
-/* Riheti — visible, slow-moving water caustics */
-.store{position:relative;isolation:isolate;background:transparent}
-.water-atmosphere{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden;opacity:1}
-.water-atmosphere:before,.water-atmosphere:after{content:"";position:absolute;inset:-22%;pointer-events:none}
-.water-atmosphere:before{background:
- radial-gradient(ellipse at 16% 24%,rgba(176,213,215,.34),transparent 30%),
- radial-gradient(ellipse at 78% 18%,rgba(224,210,184,.28),transparent 29%),
- radial-gradient(ellipse at 64% 76%,rgba(158,199,203,.31),transparent 35%),
- radial-gradient(ellipse at 12% 84%,rgba(236,220,190,.24),transparent 28%),
- linear-gradient(125deg,rgba(255,255,255,.1),rgba(215,237,236,.2),rgba(255,255,255,.1));
- background-size:140% 140%;filter:blur(20px);animation:riheti-water-flow 17s ease-in-out infinite alternate}
-.water-atmosphere:after{inset:-8%;opacity:.36;background:
- repeating-radial-gradient(ellipse at 24% 42%,transparent 0 34px,rgba(255,255,255,.42) 36px,transparent 40px 78px),
- repeating-radial-gradient(ellipse at 76% 62%,transparent 0 48px,rgba(160,199,201,.22) 50px,transparent 54px 104px);
- filter:blur(8px);mix-blend-mode:soft-light;animation:riheti-water-ripples 26s linear infinite}
+/* Riheti — liquid water surface with cursor/touch parallax */
+.store{position:relative;isolation:isolate;background:transparent;--water-x:0;--water-y:0}
+.water-atmosphere{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden;isolation:isolate;background:
+ radial-gradient(ellipse at 50% 110%,rgba(91,167,213,.18),transparent 54%),
+ linear-gradient(145deg,rgba(4,20,39,.16),rgba(17,81,130,.10) 48%,rgba(3,24,47,.18))}
+.water-filter-defs{position:absolute;width:0;height:0;overflow:hidden}
+.water-atmosphere__surface,.water-atmosphere__light{position:absolute;inset:-7%;will-change:transform;transition:transform .22s cubic-bezier(.2,.65,.25,1)}
+.water-atmosphere__surface{background:
+ radial-gradient(ellipse at 12% 12%,rgba(2,16,34,.34),transparent 40%),
+ radial-gradient(ellipse at 86% 8%,rgba(22,103,164,.30),transparent 36%),
+ radial-gradient(ellipse at 52% 72%,rgba(17,92,151,.25),transparent 45%),
+ repeating-radial-gradient(ellipse at 48% 42%,rgba(255,255,255,.12) 0 1px,transparent 2px 22px),
+ linear-gradient(130deg,rgba(1,20,42,.22),rgba(67,151,203,.16),rgba(3,25,48,.25));
+ background-size:130% 130%,130% 130%,140% 140%,180% 180%,100% 100%;
+ filter:url(#riheti-liquid-distortion) blur(1px);opacity:.78;
+ transform:translate3d(calc(var(--water-x)*-13px),calc(var(--water-y)*-10px),0) scale(1.04);
+ animation:riheti-liquid-drift 19s ease-in-out infinite alternate}
+.water-atmosphere__light{inset:-12%;background:
+ radial-gradient(ellipse at 18% 76%,rgba(185,229,255,.32),transparent 22%),
+ radial-gradient(ellipse at 74% 28%,rgba(135,204,244,.30),transparent 26%),
+ radial-gradient(ellipse at 52% 52%,rgba(255,255,255,.15),transparent 35%),
+ repeating-linear-gradient(118deg,transparent 0 46px,rgba(255,255,255,.10) 48px,transparent 51px 94px);
+ mix-blend-mode:screen;filter:blur(13px);opacity:.62;
+ transform:translate3d(calc(var(--water-x)*19px),calc(var(--water-y)*14px),0) rotate(calc(var(--water-x)*1.5deg));
+ animation:riheti-water-glints 13s ease-in-out infinite alternate}
 .store>:not(.water-atmosphere):not(.fragrance-spray-layer){position:relative;z-index:1}
-@keyframes riheti-water-flow{0%{background-position:0% 15%;transform:translate3d(-2%,0,0) scale(1)}50%{background-position:65% 55%;transform:translate3d(2%,-1.5%,0) scale(1.05)}100%{background-position:100% 85%;transform:translate3d(-1%,1%,0) scale(1.025)}}
-@keyframes riheti-water-ripples{0%{transform:translate3d(-2%,1%,0) rotate(-5deg) scale(1)}50%{transform:translate3d(2%,-1%,0) rotate(3deg) scale(1.04)}100%{transform:translate3d(-2%,1%,0) rotate(-5deg) scale(1)}}
+@keyframes riheti-liquid-drift{0%{background-position:0% 15%,100% 0%,40% 100%,0% 0%,center;transform:translate3d(calc(var(--water-x)*-13px - 1%),calc(var(--water-y)*-10px),0) scale(1.04)}100%{background-position:80% 85%,10% 60%,100% 10%,100% 100%,center;transform:translate3d(calc(var(--water-x)*-13px + 1%),calc(var(--water-y)*-10px - 1%),0) scale(1.08)}}
+@keyframes riheti-water-glints{0%{background-position:0% 60%,100% 10%,30% 50%,0 0;opacity:.38}100%{background-position:100% 30%,0% 90%,80% 40%,100px 80px;opacity:.72}}
 
-/* A perfume atomizer: soft vapor cloud, fine mist and highlighted droplets */
+/* Realistic atomizer mist: vapor bloom, fine droplets and soft liquid glint */
 .fragrance-spray-layer{position:fixed;inset:0;z-index:100;pointer-events:none;overflow:hidden}
 .fragrance-spray{position:absolute;width:1px;height:1px;pointer-events:none;transform:translate(-50%,-50%)}
-.fragrance-spray:before{content:"";position:absolute;left:-34px;top:-34px;width:68px;height:68px;border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,.76) 0%,rgba(230,220,199,.34) 23%,rgba(208,224,220,.16) 48%,transparent 72%);filter:blur(7px);animation:fragrance-cloud .82s ease-out both}
-.fragrance-spray:after{content:"";position:absolute;left:-11px;top:-11px;width:22px;height:22px;border:1px solid rgba(224,204,164,.55);border-radius:50%;animation:fragrance-ring .62s ease-out both}
-.fragrance-spray i{position:absolute;left:0;top:0;width:4px;height:4px;border-radius:50%;background:radial-gradient(circle at 30% 25%,#fff 0%,rgba(255,255,255,.95) 18%,#e7d5b6 52%,rgba(184,147,91,.12) 100%);box-shadow:0 0 5px rgba(255,255,255,.8),0 0 10px rgba(202,174,130,.38);animation:fragrance-droplet .78s cubic-bezier(.12,.65,.25,1) both}
-.fragrance-spray i:nth-child(1){--dx:-38px;--dy:-22px;--size:3px;animation-delay:0ms}
-.fragrance-spray i:nth-child(2){--dx:-19px;--dy:-43px;--size:2px;animation-delay:24ms}
-.fragrance-spray i:nth-child(3){--dx:7px;--dy:-48px;--size:4px;animation-delay:12ms}
-.fragrance-spray i:nth-child(4){--dx:33px;--dy:-30px;--size:2px;animation-delay:35ms}
-.fragrance-spray i:nth-child(5){--dx:47px;--dy:-5px;--size:3px;animation-delay:8ms}
-.fragrance-spray i:nth-child(6){--dx:34px;--dy:24px;--size:2px;animation-delay:28ms}
-.fragrance-spray i:nth-child(7){--dx:9px;--dy:42px;--size:3px;animation-delay:44ms}
-.fragrance-spray i:nth-child(8){--dx:-20px;--dy:38px;--size:2px;animation-delay:18ms}
-.fragrance-spray i:nth-child(9){--dx:-45px;--dy:12px;--size:3px;animation-delay:39ms}
-.fragrance-spray i:nth-child(10){--dx:17px;--dy:-15px;--size:2px;animation-delay:5ms}
-.fragrance-spray i:nth-child(11){--dx:-10px;--dy:17px;--size:2px;animation-delay:31ms}
-.fragrance-spray i:nth-child(12){--dx:2px;--dy:4px;--size:4px;animation-delay:15ms}
+.fragrance-spray:before{content:"";position:absolute;left:-38px;top:-38px;width:76px;height:76px;border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,.78) 0%,rgba(225,239,242,.43) 20%,rgba(211,224,221,.2) 46%,transparent 73%);filter:blur(8px);animation:fragrance-cloud .9s ease-out both}
+.fragrance-spray:after{content:"";position:absolute;left:-12px;top:-12px;width:24px;height:24px;border:1px solid rgba(235,220,190,.62);border-radius:50%;box-shadow:0 0 14px rgba(255,255,255,.35);animation:fragrance-ring .72s ease-out both}
+.fragrance-spray i{position:absolute;left:0;top:0;width:4px;height:4px;border-radius:50%;background:radial-gradient(circle at 30% 25%,#fff 0%,rgba(255,255,255,.98) 18%,#e7d5b6 52%,rgba(184,147,91,.12) 100%);box-shadow:0 0 5px rgba(255,255,255,.8),0 0 10px rgba(202,174,130,.38);animation:fragrance-droplet .78s cubic-bezier(.12,.65,.25,1) both}
+.fragrance-spray i:nth-child(1){--dx:-38px;--dy:-22px;--size:1.2;animation-delay:0ms}
+.fragrance-spray i:nth-child(2){--dx:-19px;--dy:-43px;--size:.8;animation-delay:24ms}
+.fragrance-spray i:nth-child(3){--dx:7px;--dy:-48px;--size:1.5;animation-delay:12ms}
+.fragrance-spray i:nth-child(4){--dx:33px;--dy:-30px;--size:.7;animation-delay:35ms}
+.fragrance-spray i:nth-child(5){--dx:47px;--dy:-5px;--size:1.1;animation-delay:8ms}
+.fragrance-spray i:nth-child(6){--dx:34px;--dy:24px;--size:.8;animation-delay:28ms}
+.fragrance-spray i:nth-child(7){--dx:9px;--dy:42px;--size:1.3;animation-delay:44ms}
+.fragrance-spray i:nth-child(8){--dx:-20px;--dy:38px;--size:.7;animation-delay:18ms}
+.fragrance-spray i:nth-child(9){--dx:-45px;--dy:12px;--size:1.1;animation-delay:39ms}
+.fragrance-spray i:nth-child(10){--dx:17px;--dy:-15px;--size:.8;animation-delay:5ms}
+.fragrance-spray i:nth-child(11){--dx:-10px;--dy:17px;--size:.7;animation-delay:31ms}
+.fragrance-spray i:nth-child(12){--dx:2px;--dy:4px;--size:1.4;animation-delay:15ms}
 @keyframes fragrance-cloud{0%{opacity:0;transform:scale(.35)}22%{opacity:.9}100%{opacity:0;transform:scale(1.8)}}
 @keyframes fragrance-ring{0%{opacity:.7;transform:scale(.25)}100%{opacity:0;transform:scale(3.8)}}
 @keyframes fragrance-droplet{0%{opacity:0;transform:translate(0,0) scale(.2)}14%{opacity:.98}72%{opacity:.65}100%{opacity:0;transform:translate(var(--dx),var(--dy)) scale(var(--size))}}
-@media(prefers-reduced-motion:reduce){.water-atmosphere:before,.water-atmosphere:after{animation:none}.fragrance-spray:before,.fragrance-spray:after,.fragrance-spray i{animation-duration:.01ms}}
+@media(prefers-reduced-motion:reduce){.water-atmosphere__surface,.water-atmosphere__light{animation:none;transition:none}.fragrance-spray:before,.fragrance-spray:after,.fragrance-spray i{animation-duration:.01ms}}
