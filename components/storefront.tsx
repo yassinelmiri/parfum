@@ -247,9 +247,9 @@ export default function Storefront({ initialLocale, catalogOnly = false }: { ini
 
       {!catalogOnly && <section className="home-rails section-wrap">
         <div className="section-heading"><div><span className="kicker">02 — RIHETI FAVORITES</span><h2>{rtl ? "الأكثر مبيعاً" : "Les plus vendus"}</h2><p>{rtl ? "اختيارات يفضلها عشاق Riheti." : "Les parfums les plus commandés."}</p></div></div>
-        <div className="infinite-window"><div className="infinite-track"><div className="marquee-group">{carouselProducts(bestSellers, "sales-a")}</div><div className="marquee-group" aria-hidden="true">{carouselProducts(bestSellers, "sales-b")}</div></div></div>
+        <div className="infinite-window product-rail-window"><div className="infinite-track product-rail-track"><div className="marquee-group product-rail-group">{carouselProducts(bestSellers, "sales")}</div></div></div>
         <div className="section-heading rated-heading"><div><span className="kicker">03 — LES MIEUX NOTÉS</span><h2>{rtl ? "الأعلى تقييماً" : "Les mieux notés"}</h2><p>{rtl ? "حسب تقييمات الزبناء المنشورة." : "Selon les avis clients publiés."}</p></div></div>
-        <div className="infinite-window"><div className="infinite-track reverse-track"><div className="marquee-group">{carouselProducts(bestRated, "rated-a")}</div><div className="marquee-group" aria-hidden="true">{carouselProducts(bestRated, "rated-b")}</div></div></div>
+        <div className="infinite-window product-rail-window"><div className="infinite-track product-rail-track"><div className="marquee-group product-rail-group">{carouselProducts(bestRated, "rated")}</div></div></div>
       </section>}
       {catalogOnly && <div className="catalog-page-intro section-wrap"><span className="kicker">RIHETI — BOUTIQUE</span><h1>{rtl ? "جميع العطور" : "Tous nos parfums"}</h1><p>{rtl ? "اكتشف المجموعة كاملة، وابحث عن العطر المناسب لك." : "Explorez toute la collection et trouvez votre signature."}</p></div>}
       {catalogOnly && <section id="collection" className="products-section section-wrap">
