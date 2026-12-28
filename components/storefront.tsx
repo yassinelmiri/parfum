@@ -165,8 +165,10 @@ export default function Storefront({ initialLocale, catalogOnly = false }: { ini
   function moveWaterWithPointer(event: PointerEvent<HTMLElement>) {
     const x = (event.clientX / Math.max(window.innerWidth, 1) - 0.5) * 2;
     const y = (event.clientY / Math.max(window.innerHeight, 1) - 0.5) * 2;
-    event.currentTarget.style.setProperty("--water-x", `${x.toFixed(3)}`);
-    event.currentTarget.style.setProperty("--water-y", `${y.toFixed(3)}`);
+    event.currentTarget.style.setProperty("--water-x", `${(-x * 13).toFixed(2)}px`);
+    event.currentTarget.style.setProperty("--water-y", `${(-y * 10).toFixed(2)}px`);
+    event.currentTarget.style.setProperty("--water-light-x", `${(x * 19).toFixed(2)}px`);
+    event.currentTarget.style.setProperty("--water-light-y", `${(y * 14).toFixed(2)}px`);
   }
 
   function chooseCategory(key: Category) {
