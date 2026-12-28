@@ -1085,22 +1085,22 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid var(-
     align-items: center;
     justify-content: center;
     gap: 10px;
-    margin: 8px 0 0;
+    margin: 17px 0 0;
     padding: 14px 16px;
     border: 0;
     border-radius: 12px;
-    background: #168b45;
+    background: #b4232f;
     color: #fff;
     font-size: 14px;
     font-weight: 750;
     line-height: 1.5;
-    box-shadow: 0 8px 22px rgba(22,139,69,.2);
+    box-shadow: 0 8px 22px rgba(180,35,47,.2);
     touch-action: manipulation;
     -webkit-tap-highlight-color: transparent;
   }
 
   .order-modal .whatsapp-button:active {
-    background: #11783b;
+    background: #941b26;
     transform: scale(.985);
   }
 
