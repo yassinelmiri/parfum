@@ -95,8 +95,16 @@ export default function Storefront({ initialLocale }: { initialLocale: Locale })
   const [customerPhone, setCustomerPhone] = useState("");
   const [customerAddress, setCustomerAddress] = useState("");
   const [dbProducts, setDbProducts] = useState<Product[] | null>(null);
+  const [heroIndex, setHeroIndex] = useState(0);
   useEffect(() => { fetch("/api/products").then(r => r.ok ? r.json() : Promise.reject()).then(d => { if (d.products?.length) setDbProducts(d.products.map((p: any) => ({ id: Number(p.id), name: p.name, subtitle: p.subtitle || "", category: p.category, image: p.image || categoryImages.unisex, descriptionAr: p.description || productStory(p.name)?.descriptionAr || "", descriptionFr: p.description || productStory(p.name)?.descriptionFr || "", notesAr: productStory(p.name)?.notesAr || "", notesFr: productStory(p.name)?.notesFr || "", price: 40, prices: { 20: 24, 30: 40, 50: 49 }, variantIds: Object.fromEntries(p.variants.map((v: any) => [Number(v.size_ml), Number(v.id)])) }))); }).catch(() => {}); }, []);
+  useEffect(() => { const timer = window.setInterval(() => setHeroIndex(i => (i + 1) % 3), 6500); return () => window.clearInterval(timer); }, []);
   const t = copy[locale];
+  const heroSlides = [
+    { product: products[0], title: locale === "ar" ? "فخامة العود\nبصمة لا تُنسى" : "L’intensité du oud", subtitle: locale === "ar" ? "دفء العود والعنبر… حضور يسبقك ويبقى بعدك." : "La chaleur du oud et de l’ambre. Une présence qui marque les esprits.", note: locale === "ar" ? "عود دافئ · عنبر · أخشاب" : "Oud chaleureux · Ambre · Bois" },
+    { product: products[1], title: locale === "ar" ? "أناقة الورد\nفي كل لحظة" : "L’élégance en pétales", subtitle: locale === "ar" ? "نعومة الورد ولمسة المسك لأسلوب رقيق وأنيق." : "La délicatesse de la rose sublimée par un voile de musc.", note: locale === "ar" ? "ورد · زهور ناعمة · مسك" : "Rose · Fleurs délicates · Musc" },
+    { product: products[2], title: locale === "ar" ? "سحر العنبر\nدفء يأسر الحواس" : "Le charme ambré", subtitle: locale === "ar" ? "نفحات شرقية وتوابل دافئة لعطر يلفت الانتباه." : "Des accords orientaux et épicés pour un sillage captivant.", note: locale === "ar" ? "عنبر · توابل · دفء شرقي" : "Ambre · Épices · Chaleur orientale" }
+  ];
+  const activeHero = heroSlides[heroIndex];
   const rtl = locale === "ar";
   const catalog = dbProducts || products;
   const visibleProducts = useMemo(() => category === "all" ? catalog : catalog.filter(p => p.category === category), [category, catalog]);
@@ -153,16 +161,28 @@ export default function Storefront({ initialLocale }: { initialLocale: Locale })
         </div>
       </header>
 
-      <section className="hero">
-        <div className="hero-image" role="img" aria-label="Flacon de parfum de luxe sur un fond sombre" />
+      <section className="hero hero-slider" aria-label="Riheti parfum collection">
+        <div className="hero-image" />
         <div className="hero-shade" />
-        <div className="hero-content">
-          <span className="eyebrow"><Sparkles size={15} /> {t.eyebrow}</span>
-          <h1>{t.heroTitle.split("\n").map((line, i) => <span key={i}>{line}</span>)}</h1>
-          <p>{t.heroText}</p>
-          <button className="primary-button" onClick={() => document.getElementById("collection")?.scrollIntoView({ behavior: "smooth" })}>{t.explore} {rtl ? <ArrowLeft size={17} /> : <ArrowRight size={17} />}</button>
+        <div className="hero-stage">
+          <div className="hero-bottle-wrap" key={activeHero.product.id}>
+            <div className="hero-orbit" />
+            <img className="hero-bottle" src={activeHero.product.image} alt={activeHero.product.name} />
+            <span className="hero-bottle-label">RIHETI</span>
+          </div>
         </div>
-        <div className="hero-caption"><span>01 / 04</span><span>EAU DE PARFUM — COLLECTION PRIVÉE</span></div>
+        <div className="hero-content" key={heroIndex}>
+          <span className="eyebrow"><Sparkles size={15} /> {activeHero.product.name} · {activeHero.note}</span>
+          <h1>{activeHero.title.split("\n").map((line, i) => <span key={i}>{line}</span>)}</h1>
+          <p>{activeHero.subtitle}</p>
+          <button className="primary-button" onClick={() => { setSelected(activeHero.product); setSize(30); setQuantity(1); }}>{locale === "ar" ? "اكتشف العطر" : "Découvrir ce parfum"} {rtl ? <ArrowLeft size={17} /> : <ArrowRight size={17} />}</button>
+        </div>
+        <div className="hero-controls">
+          <button aria-label="Previous slide" onClick={() => setHeroIndex(i => (i + 2) % 3)}><ArrowLeft size={17}/></button>
+          <div className="hero-dots">{heroSlides.map((slide,i)=><button key={slide.product.id} aria-label={`Slide ${i+1}`} aria-current={heroIndex===i ? "true" : undefined} className={heroIndex===i ? "active" : ""} onClick={()=>setHeroIndex(i)} />)}</div>
+          <button aria-label="Next slide" onClick={() => setHeroIndex(i => (i + 1) % 3)}><ArrowRight size={17}/></button>
+        </div>
+        <div className="hero-caption"><span>0{heroIndex+1} / 03</span><span>EAU DE PARFUM — COLLECTION PRIVÉE</span></div>
       </section>
 
       <section className="category-section section-wrap">
