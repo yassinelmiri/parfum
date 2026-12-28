@@ -475,3 +475,31 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid var(-
     margin-top: 10px;
   }
 }
+
+
+/* Mobile checkout: guarantee vertical scrolling inside the order dialog */
+@media (max-width: 640px) {
+  .modal-backdrop:has(.order-modal) {
+    display: block;
+    overflow-y: auto;
+    overflow-x: hidden;
+    padding: max(8px, env(safe-area-inset-top)) 8px max(16px, env(safe-area-inset-bottom));
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior-y: contain;
+    touch-action: pan-y;
+  }
+  .modal-backdrop:has(.order-modal) .order-modal {
+    display: flex;
+    flex-direction: column;
+    height: auto;
+    max-height: none;
+    min-height: 0;
+    margin: 0 auto;
+    overflow: visible;
+    touch-action: pan-y;
+  }
+  .modal-backdrop:has(.order-modal) .modal-details {
+    flex: 0 0 auto;
+    overflow: visible;
+  }
+}
