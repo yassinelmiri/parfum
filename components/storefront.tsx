@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import { ArrowLeft, ArrowRight, Check, ChevronDown, Menu, Minus, Plus, ShoppingBag, Sparkles, X } from "lucide-react";
+import { ArrowLeft, ArrowRight, Check, Home, LayoutGrid, Menu, MessageCircle, Minus, Plus, ShoppingBag, Sparkles, X } from "lucide-react";
 
 type Locale = "ar" | "fr";
 type Category = "all" | "men" | "women" | "oriental" | "unisex";
@@ -215,6 +215,13 @@ export default function Storefront({ initialLocale }: { initialLocale: Locale })
 
       <section className="quote-section"><span className="kicker">L’ESSENCE DE RIHETI</span><p>« Le parfum est la forme la plus intense du souvenir. »</p><span className="quote-line" /></section>
 
+      <a className="whatsapp-float" href="https://wa.me/212664838263" target="_blank" rel="noreferrer" aria-label="Contact Riheti sur WhatsApp"><MessageCircle size={25} /><span>WhatsApp</span></a>
+      <nav className="mobile-app-nav" aria-label={rtl ? "التنقل الرئيسي" : "Navigation principale"}>
+        <button onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}><Home size={20} /><span>{rtl ? "الرئيسية" : "Accueil"}</span></button>
+        <button onClick={() => chooseCategory("all")}><LayoutGrid size={20} /><span>{rtl ? "المجموعات" : "Collections"}</span></button>
+        <a href="https://wa.me/212664838263" target="_blank" rel="noreferrer"><MessageCircle size={20} /><span>WhatsApp</span></a>
+        <button onClick={() => document.getElementById("collection")?.scrollIntoView({ behavior: "smooth" })}><ShoppingBag size={20} /><span>{rtl ? "تسوّق" : "Boutique"}</span></button>
+      </nav>
       <footer className="footer">
         <div className="footer-main"><div className="footer-brand"><a className="brand brand-light" href="#"><span className="brand-mark">R.</span><span>Riheti<small>MAISON DE PARFUM</small></span></a><p>{t.footer}</p></div><div><h4>{t.categories}</h4>{categoryKeys.map(key => <button className="footer-link" key={key} onClick={() => chooseCategory(key)}>{categoryTitle(key)}</button>)}</div><div><h4>{t.contact}</h4><a className="footer-link" href="https://wa.me/212664838263" target="_blank" rel="noreferrer">WhatsApp · 0664838263</a><span className="footer-link">Maroc</span></div></div>
         <div className="footer-bottom"><span>© {new Date().getFullYear()} Riheti — MAISON DE PARFUM</span><span>CRAFTED WITH ELEGANCE</span></div>
