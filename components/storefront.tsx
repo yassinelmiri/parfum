@@ -112,6 +112,16 @@ export default function Storefront({ initialLocale, catalogOnly = false }: { ini
   const [fragranceOpen, setFragranceOpen] = useState(false);
   const [fragranceStep, setFragranceStep] = useState(0);
   const [sprayBursts, setSprayBursts] = useState<Array<{ id: number; x: number; y: number }>>([]);
+  const [customPerfumeOpen, setCustomPerfumeOpen] = useState(false);
+  const [customBottle, setCustomBottle] = useState("classic");
+  const [customSize, setCustomSize] = useState("50ml");
+  const [customAlcohol, setCustomAlcohol] = useState("80%");
+  const [customEssence, setCustomEssence] = useState("20%");
+  const [customBrand, setCustomBrand] = useState("Dior — Sauvage");
+  const [customFamily, setCustomFamily] = useState("boisé");
+  const [customColor, setCustomColor] = useState("doré");
+  const [customName, setCustomName] = useState("");
+
   const pageSize = 8;
   useEffect(() => { fetch("/api/products").then(r => r.ok ? r.json() : Promise.reject()).then(d => { if (d.products?.length) setDbProducts(d.products.map((p: any) => ({ id: Number(p.id), name: p.name, subtitle: p.subtitle || "", category: p.category, image: p.image || categoryImages.unisex, descriptionAr: p.description || productStory(p.name)?.descriptionAr || "", descriptionFr: p.description || productStory(p.name)?.descriptionFr || "", notesAr: productStory(p.name)?.notesAr || "", notesFr: productStory(p.name)?.notesFr || "", price: 40, prices: { 20: 24, 30: 40, 50: 49 }, variantIds: Object.fromEntries(p.variants.map((v: any) => [Number(v.size_ml), Number(v.id)])) }))); }).catch(() => {}); }, []);
   useEffect(() => { setCarouselSeed(Date.now()); }, []);
@@ -306,6 +316,10 @@ export default function Storefront({ initialLocale, catalogOnly = false }: { ini
         <div className="infinite-window product-rail-window"><div className="infinite-track product-rail-track"><div className="marquee-group product-rail-group">{carouselProducts(bestSellers, "sales")}</div></div></div>
         <div className="section-heading rated-heading"><div><span className="kicker">03 — LES MIEUX NOTÉS</span><h2>{rtl ? "الأعلى تقييماً" : "Les mieux notés"}</h2><p>{rtl ? "حسب تقييمات الزبناء المنشورة." : "Selon les avis clients publiés."}</p></div></div>
         <div className="infinite-window product-rail-window"><div className="infinite-track product-rail-track"><div className="marquee-group product-rail-group">{carouselProducts(bestRated, "rated")}</div></div></div>
+        <section className="custom-perfume-promo" aria-labelledby="custom-perfume-title">
+          <div className="custom-perfume-copy"><span className="kicker">RIHETI — CRÉATION SUR MESURE</span><h2 id="custom-perfume-title">{rtl ? "قاد ريحتك كيف بغيتي" : "Créez un parfum à votre image"}</h2><p>{rtl ? "اختار عطرك المرجعي، القنينة والتركيز… ونحضّرو ليك تركيبة مستوحاة من ذوقك." : "Choisissez un parfum de référence, votre flacon et votre concentration. Nous créons une interprétation proche de votre style."}</p><button type="button" className="custom-perfume-cta" onClick={() => setCustomPerfumeOpen(true)}>{rtl ? "ابدأ تصميم عطرك" : "Personnaliser mon parfum"} <Sparkles size={17}/></button></div>
+          <div className="custom-perfume-preview" aria-hidden="true"><div className={`custom-bottle custom-bottle-${customBottle}`}><span className="custom-bottle-cap"/><span className="custom-bottle-neck"/><span className="custom-bottle-glass"><i/><b>R.</b><small>RIHETI</small></span></div><span className="custom-preview-caption">{rtl ? "عطرك… بتوقيعك" : "Votre signature olfactive"}</span></div>
+        </section>
       </section>}
       {catalogOnly && <div className="catalog-page-intro section-wrap"><span className="kicker">RIHETI — BOUTIQUE</span><h1>{rtl ? "جميع العطور" : "Tous nos parfums"}</h1><p>{rtl ? "اكتشف المجموعة كاملة، وابحث عن العطر المناسب لك." : "Explorez toute la collection et trouvez votre signature."}</p></div>}
       {catalogOnly && <section id="collection" className="products-section section-wrap">
@@ -364,6 +378,22 @@ export default function Storefront({ initialLocale, catalogOnly = false }: { ini
         <button className="promo-dismiss" onClick={() => setPromoOpen(false)}>{rtl ? "ربما لاحقاً" : "Peut-être plus tard"}</button>
       </section></div>}
 
+      {customPerfumeOpen && <div className="modal-backdrop custom-perfume-backdrop" onClick={() => setCustomPerfumeOpen(false)}><section className="custom-perfume-modal" role="dialog" aria-modal="true" aria-labelledby="custom-modal-title" onClick={e => e.stopPropagation()}>
+        <button type="button" className="custom-modal-close" onClick={() => setCustomPerfumeOpen(false)} aria-label={t.close}><X size={21}/></button>
+        <div className="custom-modal-head"><span className="kicker">RIHETI — SUR MESURE</span><h2 id="custom-modal-title">{rtl ? "صمّم عطرك الخاص" : "Composez votre parfum"}</h2><p>{rtl ? "اختياراتك كتعاوننا نصايبو ليك رائحة قريبة من ذوقك." : "Vos choix nous aident à créer une interprétation adaptée à vos goûts."}</p></div>
+        <div className="custom-modal-layout"><div className="custom-live-preview"><div className={`custom-bottle custom-bottle-${customBottle}`}><span className="custom-bottle-cap"/><span className="custom-bottle-neck"/><span className="custom-bottle-glass"><i/><b>R.</b><small>{customName.trim() || "RIHETI"}</small></span></div><strong>{customBrand}</strong><small>{customSize} · {customEssence} {rtl ? "روح عطر" : "essence"}</small></div>
+        <div className="custom-options">
+          <div className="custom-choice"><label>{rtl ? "1. اختار شكل القنينة" : "1. Choisissez le flacon"}</label><div className="custom-choice-grid">{[{v:"classic",l:rtl?"كلاسيكية":"Classique"},{v:"square",l:rtl?"مربعة":"Carré"},{v:"round",l:rtl?"دائرية":"Arrondi"}].map(x=><button type="button" key={x.v} className={customBottle===x.v?"active":""} onClick={()=>setCustomBottle(x.v)}>{x.l}</button>)}</div></div>
+          <div className="custom-choice"><label>{rtl ? "2. حجم القنينة" : "2. Contenance"}</label><div className="custom-choice-grid">{["30ml","50ml","100ml"].map(v=><button type="button" key={v} className={customSize===v?"active":""} onClick={()=>setCustomSize(v)}>{v}</button>)}</div></div>
+          <div className="custom-choice"><label>{rtl ? "3. نسبة الكحول" : "3. Taux d’alcool souhaité"}</label><select value={customAlcohol} onChange={e=>setCustomAlcohol(e.target.value)}><option>70%</option><option>75%</option><option>80%</option><option>85%</option><option>90%</option></select></div>
+          <div className="custom-choice"><label>{rtl ? "4. تركيز روح العطر" : "4. Concentration en essence"}</label><div className="custom-choice-grid">{["15%","20%","25%","30%"].map(v=><button type="button" key={v} className={customEssence===v?"active":""} onClick={()=>setCustomEssence(v)}>{v}</button>)}</div></div>
+          <div className="custom-choice"><label>{rtl ? "5. العطر المعروف اللي بغيتي رائحة قريبة منو" : "5. Parfum de référence — inspiration"}</label><select value={customBrand} onChange={e=>setCustomBrand(e.target.value)}>{["Dior — Sauvage","Chanel — Bleu de Chanel","Chanel — Coco Mademoiselle","Yves Saint Laurent — Libre","Yves Saint Laurent — Y","Giorgio Armani — Acqua di Giò","Lancôme — La Vie Est Belle","Jean Paul Gaultier — Le Male","Tom Ford — Oud Wood","Autre (à préciser)"].map(v=><option key={v}>{v}</option>)}</select><small className="custom-disclaimer">{rtl ? "العطر المقترح مستوحى من الطابع والرائحة فقط، وليس منتجاً أصلياً أو تابعاً للماركة." : "Création inspirée du style olfactif uniquement, sans affiliation ni authenticité de la marque citée."}</small></div>
+          <div className="custom-choice"><label>{rtl ? "6. العائلة العطرية" : "6. Famille olfactive"}</label><div className="custom-choice-grid">{[{v:"boisé",l:rtl?"خشبي":"Boisé"},{v:"floral",l:rtl?"زهري":"Floral"},{v:"oriental",l:rtl?"شرقي":"Oriental"},{v:"frais",l:rtl?"منعش":"Frais"},{v:"sucré",l:rtl?"حلو":"Gourmand"}].map(x=><button type="button" key={x.v} className={customFamily===x.v?"active":""} onClick={()=>setCustomFamily(x.v)}>{x.l}</button>)}</div></div>
+          <div className="custom-choice"><label>{rtl ? "7. لون التفاصيل" : "7. Finition"}</label><div className="custom-choice-grid">{[{v:"doré",l:rtl?"ذهبي":"Doré"},{v:"argenté",l:rtl?"فضي":"Argenté"},{v:"noir",l:rtl?"أسود":"Noir"}].map(x=><button type="button" key={x.v} className={customColor===x.v?"active":""} onClick={()=>setCustomColor(x.v)}>{x.l}</button>)}</div></div>
+          <div className="custom-choice"><label>{rtl ? "اسم اختياري على القنينة" : "Nom à inscrire (facultatif)"}</label><input maxLength={24} value={customName} onChange={e=>setCustomName(e.target.value)} placeholder={rtl ? "مثلاً: Yassine" : "Ex. : votre prénom"}/></div>
+          <button type="button" className="custom-send-button" onClick={()=>{const message=[rtl?"السلام عليكم، بغيت نصايب عطر خاص بيا:":"Bonjour, je souhaite créer un parfum personnalisé :",`• Flacon: ${customBottle}`,`• Contenance: ${customSize}`,`• Alcool souhaité: ${customAlcohol}`,`• Essence: ${customEssence}`,`• Inspiration: ${customBrand}`,`• Famille: ${customFamily}`,`• Finition: ${customColor}`,customName?`• Nom sur flacon: ${customName}`:"",rtl?"المرجو تأكيد الثمن وإمكانية التحضير.":"Merci de confirmer le prix et la faisabilité."].filter(Boolean).join("\n");window.location.assign(`https://wa.me/212664838263?text=${encodeURIComponent(message)}`);}}><MessageCircle size={19}/>{rtl ? "أرسل اختياراتي عبر واتساب" : "Envoyer ma création sur WhatsApp"}</button>
+        </div></div>
+      </section></div>}
       {selected && <div className="modal-backdrop" onClick={() => setSelected(null)}><section className="order-modal" role="dialog" aria-modal="true" aria-label={t.select} onClick={e => e.stopPropagation()}>
         <button className="modal-close" onClick={() => setSelected(null)} aria-label={t.close}><X /></button>
         <div className="modal-image"><img src={selected.image} alt={selected.name} onError={e => { e.currentTarget.onerror = null; e.currentTarget.src = "https://images.unsplash.com/photo-1594035910387-fea47794261f?auto=format&fit=crop&w=900&q=85"; }} /></div>
