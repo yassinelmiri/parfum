@@ -86,7 +86,7 @@ const categoryImages: Record<Exclude<Category, "all">, string> = {
   unisex: "https://images.unsplash.com/photo-1592945403244-b3fbafd7f539?auto=format&fit=crop&w=1000&q=88"
 };
 
-export default function Storefront({ initialLocale }: { initialLocale: Locale }) {
+export default function Storefront({ initialLocale, catalogOnly = false }: { initialLocale: Locale; catalogOnly?: boolean }) {
   const [locale, setLocale] = useState<Locale>(initialLocale);
   const [category, setCategory] = useState<Category>("all");
   const [selected, setSelected] = useState<Product | null>(null);
@@ -105,8 +105,11 @@ export default function Storefront({ initialLocale }: { initialLocale: Locale })
   const [priceFilter, setPriceFilter] = useState("all");
   const [sortBy, setSortBy] = useState("featured");
   const [page, setPage] = useState(1);
+  const [carouselSeed, setCarouselSeed] = useState(0);
   const pageSize = 8;
   useEffect(() => { fetch("/api/products").then(r => r.ok ? r.json() : Promise.reject()).then(d => { if (d.products?.length) setDbProducts(d.products.map((p: any) => ({ id: Number(p.id), name: p.name, subtitle: p.subtitle || "", category: p.category, image: p.image || categoryImages.unisex, descriptionAr: p.description || productStory(p.name)?.descriptionAr || "", descriptionFr: p.description || productStory(p.name)?.descriptionFr || "", notesAr: productStory(p.name)?.notesAr || "", notesFr: productStory(p.name)?.notesFr || "", price: 40, prices: { 20: 24, 30: 40, 50: 49 }, variantIds: Object.fromEntries(p.variants.map((v: any) => [Number(v.size_ml), Number(v.id)])) }))); }).catch(() => {}); }, []);
+  useEffect(() => { setCarouselSeed(Date.now()); }, []);
+  useEffect(() => { if (catalogOnly) { const key = new URLSearchParams(window.location.search).get("category") as Category | null; if (key && ["all","men","women","oriental","unisex"].includes(key)) setCategory(key); } }, [catalogOnly]);
   useEffect(() => { fetch("/api/products/metrics").then(r => r.ok ? r.json() : Promise.reject()).then(d => { const next: Record<number, { rating: number; reviewCount: number; soldCount: number }> = {}; for (const m of d.metrics || []) next[Number(m.product_id)] = { rating: Number(m.rating || 0), reviewCount: Number(m.review_count || 0), soldCount: Number(m.sold_count || 0) }; setProductMetrics(next); }).catch(() => {}); }, []);
   useEffect(() => { const timer = window.setInterval(() => setHeroIndex(i => (i + 1) % 3), 6500); return () => window.clearInterval(timer); }, []);
   useEffect(() => { if (window.localStorage.getItem("riheti-welcome-promo-seen") === "1") return; const timer = window.setTimeout(() => { setPromoOpen(true); window.localStorage.setItem("riheti-welcome-promo-seen", "1"); }, 900); return () => window.clearTimeout(timer); }, []);
@@ -134,15 +137,32 @@ export default function Storefront({ initialLocale }: { initialLocale: Locale })
   }, [category, catalog, searchTerm, priceFilter, sortBy, productMetrics]);
   const pageCount = Math.max(1, Math.ceil(visibleProducts.length / pageSize));
   const pagedProducts = visibleProducts.slice((page - 1) * pageSize, page * pageSize);
-  const bestSellers = [...catalog].filter(p => (productMetrics[p.id]?.soldCount || 0) > 0).sort((a,b) => (productMetrics[b.id]?.soldCount || 0) - (productMetrics[a.id]?.soldCount || 0)).slice(0,6);
-  const bestRated = [...catalog].filter(p => (productMetrics[p.id]?.reviewCount || 0) > 0).sort((a,b) => (productMetrics[b.id]?.rating || 0) - (productMetrics[a.id]?.rating || 0)).slice(0,6);
-  const carouselProducts = (items: Product[]) => items.length ? [...items, ...items].map((product, i) => <button className="mini-product" key={product.id + "-" + i} onClick={() => { setSelected(product); setSize(30); setQuantity(1); }}><img src={product.image} alt={product.name} loading="lazy" /><span><b>{product.name}</b><small>{product.subtitle}</small><strong>À partir de 24 DH</strong></span></button>) : <p className="empty-carousel">{rtl ? "ستظهر المنتجات هنا بعد توفر بيانات الطلبات والتقييمات." : "Les produits apparaîtront ici dès que les ventes et avis seront disponibles."}</p>;
+  const shuffledProducts = useMemo(() => {
+    const shuffle = (offset: number) => {
+      const list = [...catalog];
+      let seed = (carouselSeed || 1) + offset;
+      for (let i = list.length - 1; i > 0; i--) {
+        seed = (seed * 9301 + 49297) % 233280;
+        const j = Math.floor((seed / 233280) * (i + 1));
+        [list[i], list[j]] = [list[j], list[i]];
+      }
+      return list.slice(0, Math.min(6, list.length));
+    };
+    return { bestSellers: shuffle(17), bestRated: shuffle(73) };
+  }, [catalog, carouselSeed]);
+  const bestSellers = shuffledProducts.bestSellers;
+  const bestRated = shuffledProducts.bestRated;
+  const carouselProducts = (items: Product[], group: string) => items.map(product => <button className="mini-product" key={group + "-" + product.id} onClick={() => { setSelected(product); setSize(30); setQuantity(1); }}><img src={product.image} alt={product.name} loading="lazy" /><span><b>{product.name}</b><small>{product.subtitle}</small><strong>À partir de 24 DH</strong></span></button>);
   const categoryTitle = (key: Category) => key === "all" ? t.all : t[key];
 
   function chooseCategory(key: Category) {
+    setMenuOpen(false);
+    if (!catalogOnly) {
+      window.location.href = key === "all" ? "/products" : "/products?category=" + key;
+      return;
+    }
     setCategory(key);
     setPage(1);
-    setMenuOpen(false);
     document.getElementById("collection")?.scrollIntoView({ behavior: "smooth" });
   }
 
@@ -187,7 +207,7 @@ export default function Storefront({ initialLocale }: { initialLocale: Locale })
         </nav>
         <div className="header-actions">
           <button className="language" onClick={() => setLocale(locale === "ar" ? "fr" : "ar")}>{locale === "ar" ? "FR" : "عربي"}</button>
-          <a className="bag-link" href="#collection"><ShoppingBag size={19} /><span>{rtl ? "اكتشف" : "Découvrir"}</span></a>
+          <a className="bag-link" href="/products"><ShoppingBag size={19} /><span>{rtl ? "اكتشف" : "Découvrir"}</span></a>
         </div>
       </header>
 
