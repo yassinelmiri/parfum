@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState, type PointerEvent } from "react";
 import { ArrowLeft, ArrowRight, Check, Home, LayoutGrid, Menu, MessageCircle, Minus, Plus, ShoppingBag, Sparkles, Gift, X, Search, SlidersHorizontal } from "lucide-react";
 
 type Locale = "ar" | "fr";
@@ -156,7 +156,7 @@ export default function Storefront({ initialLocale, catalogOnly = false }: { ini
   const carouselProducts = (items: Product[], group: string) => items.map(product => <button className="mini-product" key={group + "-" + product.id} onClick={() => { setSelected(product); setSize(30); setQuantity(1); }}><img src={product.image} alt={product.name} loading="lazy" /><span><b>{product.name}</b><small>{product.subtitle}</small><strong>À partir de 24 DH</strong></span></button>);
   const categoryTitle = (key: Category) => key === "all" ? t.all : t[key];
 
-  function triggerFragranceSpray(event: React.PointerEvent<HTMLElement>) {
+  function triggerFragranceSpray(event: PointerEvent<HTMLElement>) {
     const id = Date.now() + Math.floor(Math.random() * 1000);
     setSprayBursts(current => [...current.slice(-7), { id, x: event.clientX, y: event.clientY }]);
     window.setTimeout(() => setSprayBursts(current => current.filter(item => item.id !== id)), 850);
