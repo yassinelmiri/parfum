@@ -237,13 +237,9 @@ export default function Storefront({ initialLocale, catalogOnly = false }: { ini
 
       {!catalogOnly && <section className="category-section section-wrap">
         <div className="section-heading"><div><span className="kicker">01 — COLLECTIONS</span><h2>{t.collection}</h2><p>{t.collectionText}</p></div><button className="text-link" onClick={() => chooseCategory("all")}>{t.all} {rtl ? <ArrowLeft size={16} /> : <ArrowRight size={16} />}</button></div>
-        <div className="infinite-window category-window"><div className="infinite-track category-track">
+        <div className="infinite-window category-window"><div className="category-track">
           <div className="marquee-group category-grid">{categoryKeys.map((key, i) => <button className="category-card" key={key + "-a"} onClick={() => chooseCategory(key)}>
             <img src={categoryImages[key]} alt={categoryTitle(key)} loading="lazy" onError={e => { e.currentTarget.onerror = null; e.currentTarget.src = "https://images.unsplash.com/photo-1594035910387-fea47794261f?auto=format&fit=crop&w=1000&q=85"; }} />
-            <span className="category-number">0{i + 1}</span><span className="category-label">{categoryTitle(key)} <ArrowLeft size={17} /></span>
-          </button>)}</div>
-          <div className="marquee-group category-grid" aria-hidden="true">{categoryKeys.map((key, i) => <button className="category-card" key={key + "-b"} tabIndex={-1} onClick={() => chooseCategory(key)}>
-            <img src={categoryImages[key]} alt="" loading="lazy" />
             <span className="category-number">0{i + 1}</span><span className="category-label">{categoryTitle(key)} <ArrowLeft size={17} /></span>
           </button>)}</div>
         </div></div>
