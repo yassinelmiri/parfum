@@ -13,6 +13,7 @@ type Product = {
   category: Exclude<Category, "all">;
   image: string;
   price: number;
+  variantIds?: Record<number, number>;
   badge?: string;
 };
 
