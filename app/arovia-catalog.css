@@ -69,40 +69,56 @@ body{background:#fff8f7;color:var(--ink)}
 @media(prefers-reduced-motion:reduce){.product-card,.product-photo img{transition:none!important}}
 
 
-/* Mobile checkout: keep the WhatsApp action visible without scrolling */
+/* Mobile checkout: contained dialog, independently scrollable details and always-visible action */
 @media(max-width:640px){
   .modal-backdrop:has(.order-modal){
-    display:block;
-    overflow-y:auto;
+    position:fixed;
+    inset:0 0 calc(66px + env(safe-area-inset-bottom));
+    display:grid;
+    place-items:center;
+    overflow:hidden;
     overscroll-behavior:contain;
-    padding:10px 10px calc(82px + env(safe-area-inset-bottom));
+    padding:8px 10px;
   }
   .order-modal{
+    position:relative;
     display:grid;
     grid-template-columns:minmax(0,1fr);
+    grid-template-rows:112px minmax(0,1fr);
     width:min(100%,430px);
-    max-height:none;
-    height:auto;
+    height:100%;
+    max-height:calc(100dvh - 90px - env(safe-area-inset-bottom));
+    min-height:0;
     margin:0 auto;
-    overflow:visible;
+    overflow:hidden;
+    border-radius:14px;
   }
-  .modal-image{height:150px;min-height:150px}
+  .modal-image{height:112px;min-height:112px;overflow:hidden}
   .modal-details{
+    position:relative;
     min-height:0;
     max-height:none;
-    overflow:visible;
-    padding:18px 16px calc(92px + env(safe-area-inset-bottom));
+    overflow-y:auto;
+    overscroll-behavior:contain;
+    -webkit-overflow-scrolling:touch;
+    display:flex;
+    flex-direction:column;
+    justify-content:flex-start;
+    padding:17px 16px 88px;
+    scrollbar-width:thin;
   }
   .modal-details .whatsapp-button{
-    position:fixed;
-    z-index:40;
-    left:50%;
-    right:auto;
-    bottom:max(10px,env(safe-area-inset-bottom));
-    transform:translateX(-50%);
-    width:min(calc(100% - 28px),402px);
+    position:absolute;
+    z-index:5;
+    left:14px;
+    right:14px;
+    bottom:12px;
+    width:calc(100% - 28px);
     min-height:54px;
-    box-shadow:0 8px 28px rgba(80,10,28,.28);
+    margin:0;
+    box-shadow:0 8px 24px rgba(80,10,28,.2);
   }
   .modal-details .order-note{display:none}
+  .order-modal .modal-close{position:absolute;top:10px;right:10px}
+  .rtl .order-modal .modal-close{right:auto;left:10px}
 }
