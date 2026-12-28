@@ -202,7 +202,7 @@ export default function Storefront({ initialLocale, catalogOnly = false }: { ini
   return (
     <main dir={rtl ? "rtl" : "ltr"} className={rtl ? "store rtl" : "store"} onPointerDown={triggerFragranceSpray}>
       <div className="water-atmosphere" aria-hidden="true" />
-      <div className="fragrance-spray-layer" aria-hidden="true">{sprayBursts.map(burst => <span className="fragrance-spray" key={burst.id} style={{ left: burst.x, top: burst.y }}><i /><i /><i /><i /><i /><i /><i /><i /><i /></span>)}</div>
+      <div className="fragrance-spray-layer" aria-hidden="true">{sprayBursts.map(burst => <span className="fragrance-spray" key={burst.id} style={{ left: burst.x, top: burst.y }}><i /><i /><i /><i /><i /><i /><i /><i /><i /><i /><i /><i /></span>)}</div>
       <div className="announcement">{t.announcement}</div>
       <header className="header">
         <button className="icon-button mobile-menu" aria-label={t.menu} onClick={() => setMenuOpen(!menuOpen)}>{menuOpen ? <X /> : <Menu />}</button>
