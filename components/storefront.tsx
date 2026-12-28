@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { ArrowLeft, ArrowRight, Check, ChevronDown, Menu, Minus, Plus, ShoppingBag, Sparkles, X } from "lucide-react";
 
 type Locale = "ar" | "fr";
@@ -83,9 +83,15 @@ export default function Storefront({ initialLocale }: { initialLocale: Locale })
   const [quantity, setQuantity] = useState(1);
   const [menuOpen, setMenuOpen] = useState(false);
   const [thankYou, setThankYou] = useState(false);
+  const [customerName, setCustomerName] = useState("");
+  const [customerPhone, setCustomerPhone] = useState("");
+  const [customerAddress, setCustomerAddress] = useState("");
+  const [dbProducts, setDbProducts] = useState<Product[] | null>(null);
+  useEffect(() => { fetch("/api/products").then(r => r.ok ? r.json() : Promise.reject()).then(d => { if (d.products?.length) setDbProducts(d.products.map((p: any) => ({ id: Number(p.id), name: p.name, subtitle: p.subtitle || "", category: p.category, image: p.image || categoryImages.unisex, price: Number(p.variants?.find((v: any) => v.size_ml === 30)?.price ?? p.variants?.[0]?.price ?? 0), variantIds: Object.fromEntries(p.variants.map((v: any) => [Number(v.size_ml), Number(v.id)])) }))); }).catch(() => {}); }, []);
   const t = copy[locale];
   const rtl = locale === "ar";
-  const visibleProducts = useMemo(() => category === "all" ? products : products.filter(p => p.category === category), [category]);
+  const catalog = dbProducts || products;
+  const visibleProducts = useMemo(() => category === "all" ? catalog : catalog.filter(p => p.category === category), [category, catalog]);
   const categoryTitle = (key: Category) => key === "all" ? t.all : t[key];
 
   function chooseCategory(key: Category) {
@@ -94,10 +100,22 @@ export default function Storefront({ initialLocale }: { initialLocale: Locale })
     document.getElementById("collection")?.scrollIntoView({ behavior: "smooth" });
   }
 
-  function sendOrder() {
+  async function sendOrder() {
     if (!selected) return;
+    const variantId = selected.variantIds?.[size];
+    let orderId: number | undefined;
+    if (variantId) {
+      const response = await fetch("/api/orders", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ customer_name: customerName, phone: customerPhone, address: customerAddress, items: [{ variant_id: variantId, size_ml: size, quantity }] }) });
+      const result = await response.json();
+      if (!response.ok) { alert(result.error || "Impossible d’enregistrer la commande."); return; }
+      orderId = result.order_id;
+    }
     const message = [
       t.orderMessage,
+      customerName ? `• Client: ${customerName}` : "",
+      customerPhone ? `• Téléphone: ${customerPhone}` : "",
+      customerAddress ? `• Adresse: ${customerAddress}` : "",
+      orderId ? `• Commande #${orderId}` : "",
       `• ${rtl ? "المنتج" : "Produit"}: ${selected.name}`,
       `• ${t.size}: ${size}ml`,
       `• ${t.quantity}: ${quantity}`,
@@ -178,6 +196,9 @@ export default function Storefront({ initialLocale }: { initialLocale: Locale })
         <button className="modal-close" onClick={() => setSelected(null)} aria-label={t.close}><X /></button>
         <div className="modal-image"><img src={selected.image} alt={selected.name} /></div>
         <div className="modal-details"><span className="kicker">NOIR — EAU DE PARFUM</span><h2>{selected.name}</h2><p>{selected.subtitle}</p>
+          <div className="choice-block"><label>{rtl ? "الاسم الكامل" : "Nom complet"}</label><input required value={customerName} onChange={e=>setCustomerName(e.target.value)} className="customer-field" /></div>
+          <div className="choice-block"><label>{rtl ? "رقم الهاتف" : "Téléphone"}</label><input required value={customerPhone} onChange={e=>setCustomerPhone(e.target.value)} className="customer-field" /></div>
+          <div className="choice-block"><label>{rtl ? "عنوان التوصيل" : "Adresse de livraison"}</label><input value={customerAddress} onChange={e=>setCustomerAddress(e.target.value)} className="customer-field" /></div>
           <div className="choice-block"><label>{t.size}</label><div className="size-options">{[20, 30, 50].map(value => <button key={value} className={size === value ? "size-option selected" : "size-option"} onClick={() => setSize(value)}>{value} {t.ml}</button>)}</div></div>
           <div className="choice-block"><label>{t.quantity}</label><div className="quantity-control"><button onClick={() => setQuantity(Math.max(1, quantity - 1))} aria-label="Minus"><Minus size={16} /></button><span>{quantity}</span><button onClick={() => setQuantity(Math.min(20, quantity + 1))} aria-label="Plus"><Plus size={16} /></button></div></div>
           <div className="modal-total"><span>{rtl ? "الثمن التقديري" : "Prix estimé"}</span><strong>{Math.round(selected.price * size / 30 * quantity)} DH</strong></div>
