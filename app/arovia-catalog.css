@@ -1,0 +1,69 @@
+/* Arovia-inspired fragrance catalogue refresh — branch new */
+:root{--ink:#241719;--muted:#8b7778;--paper:#fff8f7;--line:#f0dddd;--soft:#fff0f1;--accent:#ed123e;--gold:#c99a54}
+body{background:#fff8f7;color:var(--ink)}
+.store{background:linear-gradient(180deg,#fffafa 0%,#fff4f3 100%)}
+.announcement{background:#35151d;color:#ffe9e8;letter-spacing:1px}
+.header{background:rgba(255,250,249,.94);border-bottom-color:#f3e1df;backdrop-filter:blur(14px)}
+.brand{color:#421923}.brand-mark{border-color:var(--accent);color:var(--accent);border-radius:50%}
+.nav button{color:#64474a}
+.language{border-color:#f0d8d8;background:#fff7f6;color:#6c4148}
+.hero{background:#200d13}
+.hero-image{filter:brightness(.48) saturate(1.15)}
+.hero-shade{background:linear-gradient(90deg,rgba(22,5,11,.78),rgba(50,9,22,.28) 72%,rgba(20,5,10,.12))}
+.rtl .hero-shade{background:linear-gradient(270deg,rgba(22,5,11,.78),rgba(50,9,22,.28) 72%,rgba(20,5,10,.12))}
+.primary-button{background:var(--accent);border-color:var(--accent);color:white;border-radius:3px;min-height:48px}
+.primary-button:hover{background:#c90c32;border-color:#c90c32;color:#fff}
+.category-section{padding-top:78px;padding-bottom:76px}
+.section-heading h2{color:#3b1c23}
+.kicker{color:#a16b70}
+.category-card{border-radius:9px;box-shadow:0 12px 30px rgba(80,22,35,.08)}
+.products-section{padding:48px 0 100px;border-top:1px solid #f1dede;background:linear-gradient(180deg,#fff7f6,#fff)}
+.products-section .section-heading{margin-bottom:25px}
+.filter-row{gap:8px;align-items:center}
+.filter{border:1px solid #efd9da;background:#fff;color:#75575a;border-radius:6px;padding:11px 17px}
+.filter.active,.filter:hover{background:var(--accent);border-color:var(--accent);color:white}
+.product-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:30px 20px}
+.product-card{padding:10px;background:#fff;border:1px solid #f3e4e2;border-radius:12px;box-shadow:0 8px 24px rgba(74,23,33,.055);overflow:hidden}
+.product-photo{height:auto;aspect-ratio:.92;border-radius:9px;background:#f8e8e7}
+.product-photo img{object-fit:cover}
+.product-badge{background:#fff0f1;color:#d30e38;border-radius:20px;font-weight:700}
+.quick-add{background:var(--accent);color:white;border-radius:50%;width:42px;height:42px;box-shadow:0 5px 15px #ed123e44}
+.product-info{padding:16px 5px 10px;align-items:center}
+.product-info h3{color:#35171f;font-size:18px}
+.product-info p{color:#9a8082;font-size:11px}
+.product-info strong{color:#d70e39;font-size:14px}
+.product-info strong small{color:#a58d8e}
+.product-prices{padding:0 5px}
+.product-prices span{background:#fff5f4;border-color:#f4e4e2;border-radius:5px;color:#987c7f}
+.product-prices b{color:#4a222b}
+.product-order{margin:0 5px 6px;width:calc(100% - 10px);border:0;border-radius:6px;background:var(--accent);color:#fff;padding:13px 15px;min-height:45px}
+.product-order:hover{background:#c90c32;color:white}
+.quote-section{background:#f9e8e8;color:#4b202a}
+.quote-line{background:var(--accent)}
+.footer{background:#2d1119}
+.modal-backdrop{background:rgba(34,8,17,.72)}
+.order-modal{border-radius:14px;overflow:hidden}
+.modal-details h2{color:#381b23}
+.size-option{border-color:#efd8d8;border-radius:6px}
+.size-option.selected{background:var(--accent);border-color:var(--accent)}
+.whatsapp-button{background:var(--accent);border-color:var(--accent);border-radius:7px}
+.whatsapp-button:hover{background:#c90c32}
+.customer-field{border:1px solid #efd8d8;background:#fffafa}
+@media(max-width:900px){.product-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:22px 14px}.product-photo{height:auto;aspect-ratio:.86}}
+@media(max-width:640px){
+ .products-section{padding:32px 0 70px}
+ .product-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:15px 10px}
+ .product-card{padding:7px;border-radius:10px}
+ .product-photo{aspect-ratio:.78}
+ .product-info{padding:11px 3px 8px}
+ .product-info h3{font-size:14px}
+ .product-info p{font-size:9px}
+ .product-info strong{font-size:12px}
+ .product-prices{gap:3px;padding:0 2px}
+ .product-prices span{font-size:7px;padding:6px 2px}
+ .product-prices b{font-size:9px}
+ .product-order{width:100%;margin:0 0 3px;padding:11px 8px;font-size:10px;min-height:40px}
+ .quick-add{width:36px;height:36px}
+ .category-section{padding-top:58px;padding-bottom:54px}
+}
+@media(prefers-reduced-motion:reduce){.product-card,.product-photo img{transition:none!important}}
