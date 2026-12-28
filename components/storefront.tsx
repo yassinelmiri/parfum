@@ -127,8 +127,8 @@ export default function Storefront({ initialLocale }: { initialLocale: Locale })
     if (priceFilter === "over40") list = list.filter(p => (p.prices?.[50] ?? 49) > 40);
     if (sortBy === "price-asc") list.sort((a,b) => (a.prices?.[20] ?? 24) - (b.prices?.[20] ?? 24));
     if (sortBy === "price-desc") list.sort((a,b) => (b.prices?.[50] ?? 49) - (a.prices?.[50] ?? 49));
-    if (sortBy === "rating") list.sort((a,b) => (b.rating || 0) - (a.rating || 0));
-    if (sortBy === "popular") list.sort((a,b) => (b.soldCount || 0) - (a.soldCount || 0));
+    if (sortBy === "rating") list.sort((a,b) => (productMetrics[b.id]?.rating || 0) - (productMetrics[a.id]?.rating || 0));
+    if (sortBy === "popular") list.sort((a,b) => (productMetrics[b.id]?.soldCount || 0) - (productMetrics[a.id]?.soldCount || 0));
     return list;
   }, [category, catalog, searchTerm, priceFilter, sortBy, productMetrics]);
   const pageCount = Math.max(1, Math.ceil(visibleProducts.length / pageSize));
@@ -226,7 +226,7 @@ export default function Storefront({ initialLocale }: { initialLocale: Locale })
 
       <section className="home-rails section-wrap">
         <div className="section-heading"><div><span className="kicker">02 — RIHETI FAVORITES</span><h2>{rtl ? "الأكثر مبيعاً" : "Les plus vendus"}</h2><p>{rtl ? "اختيارات يفضلها عشاق Riheti." : "Les parfums les plus commandés."}</p></div></div>
-        <div className="infinite-window"><div className="infinite-track">{carouselProducts(bestSellers.length ? bestSellers : catalog.slice(0,4))}</div></div>
+        <div className="infinite-window"><div className="infinite-track">{carouselProducts(bestSellers)}</div></div>
         <div className="section-heading rated-heading"><div><span className="kicker">03 — LES MIEUX NOTÉS</span><h2>{rtl ? "الأعلى تقييماً" : "Les mieux notés"}</h2><p>{rtl ? "حسب تقييمات الزبناء المنشورة." : "Selon les avis clients publiés."}</p></div></div>
         <div className="infinite-window"><div className="infinite-track reverse-track">{carouselProducts(bestRated)}</div></div>
       </section>
