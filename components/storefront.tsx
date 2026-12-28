@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import { ArrowLeft, ArrowRight, Check, Home, LayoutGrid, Menu, MessageCircle, Minus, Plus, ShoppingBag, Sparkles, Gift, X, Search, Star, SlidersHorizontal } from "lucide-react";
+import { ArrowLeft, ArrowRight, Check, Home, LayoutGrid, Menu, MessageCircle, Minus, Plus, ShoppingBag, Sparkles, Gift, X, Search, SlidersHorizontal } from "lucide-react";
 
 type Locale = "ar" | "fr";
 type Category = "all" | "men" | "women" | "oriental" | "unisex";
@@ -107,6 +107,7 @@ export default function Storefront({ initialLocale }: { initialLocale: Locale })
   const [page, setPage] = useState(1);
   const pageSize = 8;
   useEffect(() => { fetch("/api/products").then(r => r.ok ? r.json() : Promise.reject()).then(d => { if (d.products?.length) setDbProducts(d.products.map((p: any) => ({ id: Number(p.id), name: p.name, subtitle: p.subtitle || "", category: p.category, image: p.image || categoryImages.unisex, descriptionAr: p.description || productStory(p.name)?.descriptionAr || "", descriptionFr: p.description || productStory(p.name)?.descriptionFr || "", notesAr: productStory(p.name)?.notesAr || "", notesFr: productStory(p.name)?.notesFr || "", price: 40, prices: { 20: 24, 30: 40, 50: 49 }, variantIds: Object.fromEntries(p.variants.map((v: any) => [Number(v.size_ml), Number(v.id)])) }))); }).catch(() => {}); }, []);
+  useEffect(() => { fetch("/api/products/metrics").then(r => r.ok ? r.json() : Promise.reject()).then(d => { const next: Record<number, { rating: number; reviewCount: number; soldCount: number }> = {}; for (const m of d.metrics || []) next[Number(m.product_id)] = { rating: Number(m.rating || 0), reviewCount: Number(m.review_count || 0), soldCount: Number(m.sold_count || 0) }; setProductMetrics(next); }).catch(() => {}); }, []);
   useEffect(() => { const timer = window.setInterval(() => setHeroIndex(i => (i + 1) % 3), 6500); return () => window.clearInterval(timer); }, []);
   useEffect(() => { if (window.localStorage.getItem("riheti-welcome-promo-seen") === "1") return; const timer = window.setTimeout(() => { setPromoOpen(true); window.localStorage.setItem("riheti-welcome-promo-seen", "1"); }, 900); return () => window.clearTimeout(timer); }, []);
   const t = copy[locale];
