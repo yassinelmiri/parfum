@@ -100,3 +100,54 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid var(-
 .product-notes b{color:#9a7a4e;font-size:11px;letter-spacing:.04em}
 .product-notes span{color:#555}
 @media(max-width:640px){.product-teaser{-webkit-line-clamp:2;font-size:10px;line-height:1.55}.product-story{margin:12px 0 16px;padding:12px}.product-story>p{font-size:12px}}
+
+
+/* Riheti — three signature fragrance hero slides */
+.hero-slider{overflow:hidden;isolation:isolate;background:radial-gradient(ellipse at 76% 48%,#514638 0%,#24211d 32%,#111 76%)}
+.hero-slider .hero-image{background-image:radial-gradient(ellipse at 76% 48%,rgba(191,157,106,.22),transparent 42%),linear-gradient(115deg,#171613,#29231c 58%,#111);filter:none;opacity:1}
+.hero-slider .hero-shade{background:linear-gradient(90deg,rgba(0,0,0,.82),rgba(0,0,0,.35) 58%,rgba(0,0,0,.12))}
+.rtl .hero-slider .hero-shade{background:linear-gradient(270deg,rgba(0,0,0,.82),rgba(0,0,0,.35) 58%,rgba(0,0,0,.12))}
+.hero-slider .hero-content{width:min(570px,48%);animation:heroTextIn .65s both}
+.hero-slider .eyebrow{display:block;max-width:440px;line-height:1.9;color:#d7c3a3;letter-spacing:1px}
+.hero-slider .hero-content>p{max-width:390px;color:#e1ddd5}
+.hero-slider .hero-stage{position:absolute;z-index:1;right:7%;top:6%;bottom:9%;width:43%;display:grid;place-items:center;perspective:1200px;pointer-events:none}
+.rtl .hero-slider .hero-stage{right:auto;left:7%}
+.hero-bottle-wrap{position:relative;width:min(440px,88%);aspect-ratio: .82;display:grid;place-items:center;transform-style:preserve-3d;animation:bottleFloat 5s ease-in-out infinite}
+.hero-bottle-wrap:before{content:"";position:absolute;inset:12% 7%;border-radius:50%;background:radial-gradient(ellipse,rgba(213,177,123,.3),rgba(213,177,123,0) 68%);filter:blur(25px);transform:translateZ(-55px)}
+.hero-orbit{position:absolute;width:94%;aspect-ratio:1;border:1px solid rgba(215,190,153,.22);border-radius:50%;transform:rotateX(68deg) rotateZ(-18deg);box-shadow:0 0 50px rgba(196,160,112,.08),inset 0 0 30px rgba(196,160,112,.05)}
+.hero-bottle{position:relative;z-index:1;width:78%;height:84%;object-fit:cover;border-radius:48% 48% 18px 18px;filter:drop-shadow(22px 28px 25px rgba(0,0,0,.48));transform:rotateY(-12deg) rotateX(3deg) translateZ(42px);box-shadow:0 25px 65px rgba(0,0,0,.24);animation:bottleReveal .8s both}
+.hero-bottle-label{position:absolute;z-index:2;bottom:18%;left:50%;transform:translateX(-50%) translateZ(65px);font:600 11px/1 Georgia,serif;letter-spacing:5px;color:#e7d5b8;text-shadow:0 1px 8px #1a1713;pointer-events:none}
+.hero-controls{position:absolute;z-index:4;bottom:27px;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:18px}
+.hero-controls>button{width:36px;height:36px;border:1px solid rgba(255,255,255,.38);border-radius:50%;background:rgba(255,255,255,.06);color:#fff;display:grid;place-items:center;transition:.2s}
+.hero-controls>button:hover{background:#fff;color:#171613}
+.hero-dots{display:flex;align-items:center;gap:7px}
+.hero-dots button{width:7px;height:7px;border:0;border-radius:20px;background:rgba(255,255,255,.4);padding:0;transition:width .25s,background .25s}
+.hero-dots button.active{width:25px;background:#d5b78d}
+.hero-slider .hero-caption{bottom:34px}
+@keyframes bottleFloat{0%,100%{transform:translateY(0) rotateY(-4deg)}50%{transform:translateY(-13px) rotateY(4deg)}}
+@keyframes bottleReveal{from{opacity:0;transform:rotateY(-25deg) translateY(15px) translateZ(10px)}to{opacity:1;transform:rotateY(-12deg) rotateX(3deg) translateZ(42px)}}
+@keyframes heroTextIn{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+@media(max-width:900px){
+ .hero-slider .hero-content{width:52%}
+ .hero-slider .hero-stage{right:2%;width:45%}
+ .rtl .hero-slider .hero-stage{right:auto;left:2%}
+}
+@media(max-width:640px){
+ .hero-slider{height:min(790px,calc(100svh - 64px));min-height:650px;align-items:flex-end}
+ .hero-slider .hero-image{background-image:radial-gradient(ellipse at 50% 34%,rgba(191,157,106,.24),transparent 48%),linear-gradient(180deg,#26211b,#111 75%)}
+ .hero-slider .hero-shade,.rtl .hero-slider .hero-shade{background:linear-gradient(180deg,rgba(0,0,0,.04),rgba(0,0,0,.12) 40%,rgba(0,0,0,.84) 66%,#111 100%)}
+ .hero-slider .hero-stage,.rtl .hero-slider .hero-stage{top:2%;bottom:auto;left:0;right:0;width:100%;height:53%;display:grid;place-items:center}
+ .hero-bottle-wrap{width:min(270px,67vw);height:100%;aspect-ratio:auto}
+ .hero-bottle{width:72%;height:88%;border-radius:46% 46% 14px 14px}
+ .hero-bottle-label{bottom:13%;font-size:9px}
+ .hero-slider .hero-content{width:88%;margin:0 auto 108px!important;text-align:center;z-index:2}
+ .hero-slider .eyebrow{font-size:9px;max-width:none}
+ .hero-slider .hero-content h1{font-size:clamp(39px,10vw,51px);margin:12px 0 8px;letter-spacing:0}
+ .hero-slider .hero-content>p{font-size:12px;line-height:1.8;margin:0 auto 17px;max-width:340px}
+ .hero-slider .primary-button{min-height:46px;padding:12px 19px}
+ .hero-controls{bottom:53px;gap:15px}
+ .hero-slider .hero-caption{bottom:17px;left:5%;right:5%;font-size:7px;letter-spacing:1px}
+}
+@media(prefers-reduced-motion:reduce){
+ .hero-bottle-wrap,.hero-bottle,.hero-slider .hero-content{animation:none!important}
+}
