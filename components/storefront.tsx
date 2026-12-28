@@ -112,7 +112,7 @@ export default function Storefront({ initialLocale, catalogOnly = false }: { ini
   useEffect(() => { if (catalogOnly) { const key = new URLSearchParams(window.location.search).get("category") as Category | null; if (key && ["all","men","women","oriental","unisex"].includes(key)) setCategory(key); } }, [catalogOnly]);
   useEffect(() => { fetch("/api/products/metrics").then(r => r.ok ? r.json() : Promise.reject()).then(d => { const next: Record<number, { rating: number; reviewCount: number; soldCount: number }> = {}; for (const m of d.metrics || []) next[Number(m.product_id)] = { rating: Number(m.rating || 0), reviewCount: Number(m.review_count || 0), soldCount: Number(m.sold_count || 0) }; setProductMetrics(next); }).catch(() => {}); }, []);
   useEffect(() => { const timer = window.setInterval(() => setHeroIndex(i => (i + 1) % 3), 6500); return () => window.clearInterval(timer); }, []);
-  useEffect(() => { if (window.localStorage.getItem("riheti-welcome-promo-seen") === "1") return; const timer = window.setTimeout(() => { setPromoOpen(true); window.localStorage.setItem("riheti-welcome-promo-seen", "1"); }, 900); return () => window.clearTimeout(timer); }, []);
+  useEffect(() => { if (catalogOnly || window.localStorage.getItem("riheti-welcome-promo-seen") === "1") return; const timer = window.setTimeout(() => { setPromoOpen(true); window.localStorage.setItem("riheti-welcome-promo-seen", "1"); }, 900); return () => window.clearTimeout(timer); }, [catalogOnly]);
   const t = copy[locale];
   const heroSlides = [
     { product: products[0], title: locale === "ar" ? "فخامة العود\nبصمة لا تُنسى" : "L’intensité du oud", subtitle: locale === "ar" ? "دفء العود والعنبر… حضور يسبقك ويبقى بعدك." : "La chaleur du oud et de l’ambre. Une présence qui marque les esprits.", note: locale === "ar" ? "عود دافئ · عنبر · أخشاب" : "Oud chaleureux · Ambre · Bois" },
@@ -233,7 +233,7 @@ export default function Storefront({ initialLocale, catalogOnly = false }: { ini
           <button aria-label="Next slide" onClick={() => setHeroIndex(i => (i + 1) % 3)}><ArrowRight size={17}/></button>
         </div>
         <div className="hero-caption"><span>0{heroIndex+1} / 03</span><span>EAU DE PARFUM — COLLECTION PRIVÉE</span></div>
-      </section>
+      </section>}
 
       {!catalogOnly && <section className="category-section section-wrap">
         <div className="section-heading"><div><span className="kicker">01 — COLLECTIONS</span><h2>{t.collection}</h2><p>{t.collectionText}</p></div><button className="text-link" onClick={() => chooseCategory("all")}>{t.all} {rtl ? <ArrowLeft size={16} /> : <ArrowRight size={16} />}</button></div>
