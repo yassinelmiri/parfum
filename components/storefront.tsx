@@ -211,7 +211,7 @@ export default function Storefront({ initialLocale, catalogOnly = false }: { ini
         </div>
       </header>
 
-      <section className="hero hero-slider" aria-label="Riheti parfum collection">
+      {!catalogOnly && <section className="hero hero-slider" aria-label="Riheti parfum collection">
         <div className="hero-image" />
         <div className="hero-shade" />
         <div className="hero-stage">
@@ -235,23 +235,28 @@ export default function Storefront({ initialLocale, catalogOnly = false }: { ini
         <div className="hero-caption"><span>0{heroIndex+1} / 03</span><span>EAU DE PARFUM — COLLECTION PRIVÉE</span></div>
       </section>
 
-      <section className="category-section section-wrap">
+      {!catalogOnly && <section className="category-section section-wrap">
         <div className="section-heading"><div><span className="kicker">01 — COLLECTIONS</span><h2>{t.collection}</h2><p>{t.collectionText}</p></div><button className="text-link" onClick={() => chooseCategory("all")}>{t.all} {rtl ? <ArrowLeft size={16} /> : <ArrowRight size={16} />}</button></div>
-        <div className="infinite-window category-window"><div className="category-grid infinite-category-track">
-          {[...categoryKeys, ...categoryKeys].map((key, i) => <button className="category-card" key={key + "-" + i} onClick={() => chooseCategory(key)}>
+        <div className="infinite-window category-window"><div className="infinite-track category-track">
+          <div className="marquee-group category-grid">{categoryKeys.map((key, i) => <button className="category-card" key={key + "-a"} onClick={() => chooseCategory(key)}>
             <img src={categoryImages[key]} alt={categoryTitle(key)} loading="lazy" onError={e => { e.currentTarget.onerror = null; e.currentTarget.src = "https://images.unsplash.com/photo-1594035910387-fea47794261f?auto=format&fit=crop&w=1000&q=85"; }} />
             <span className="category-number">0{i + 1}</span><span className="category-label">{categoryTitle(key)} <ArrowLeft size={17} /></span>
-          </button>)}
+          </button>)}</div>
+          <div className="marquee-group category-grid" aria-hidden="true">{categoryKeys.map((key, i) => <button className="category-card" key={key + "-b"} tabIndex={-1} onClick={() => chooseCategory(key)}>
+            <img src={categoryImages[key]} alt="" loading="lazy" />
+            <span className="category-number">0{i + 1}</span><span className="category-label">{categoryTitle(key)} <ArrowLeft size={17} /></span>
+          </button>)}</div>
         </div></div>
-      </section>
+      </section>}
 
-      <section className="home-rails section-wrap">
+      {!catalogOnly && <section className="home-rails section-wrap">
         <div className="section-heading"><div><span className="kicker">02 — RIHETI FAVORITES</span><h2>{rtl ? "الأكثر مبيعاً" : "Les plus vendus"}</h2><p>{rtl ? "اختيارات يفضلها عشاق Riheti." : "Les parfums les plus commandés."}</p></div></div>
-        <div className="infinite-window"><div className="infinite-track">{carouselProducts(bestSellers)}</div></div>
+        <div className="infinite-window"><div className="infinite-track"><div className="marquee-group">{carouselProducts(bestSellers, "sales-a")}</div><div className="marquee-group" aria-hidden="true">{carouselProducts(bestSellers, "sales-b")}</div></div></div>
         <div className="section-heading rated-heading"><div><span className="kicker">03 — LES MIEUX NOTÉS</span><h2>{rtl ? "الأعلى تقييماً" : "Les mieux notés"}</h2><p>{rtl ? "حسب تقييمات الزبناء المنشورة." : "Selon les avis clients publiés."}</p></div></div>
-        <div className="infinite-window"><div className="infinite-track reverse-track">{carouselProducts(bestRated)}</div></div>
-      </section>
-      <section id="collection" className="products-section section-wrap">
+        <div className="infinite-window"><div className="infinite-track reverse-track"><div className="marquee-group">{carouselProducts(bestRated, "rated-a")}</div><div className="marquee-group" aria-hidden="true">{carouselProducts(bestRated, "rated-b")}</div></div></div>
+      </section>}
+      {catalogOnly && <div className="catalog-page-intro section-wrap"><span className="kicker">RIHETI — BOUTIQUE</span><h1>{rtl ? "جميع العطور" : "Tous nos parfums"}</h1><p>{rtl ? "اكتشف المجموعة كاملة، وابحث عن العطر المناسب لك." : "Explorez toute la collection et trouvez votre signature."}</p></div>}
+      {catalogOnly && <section id="collection" className="products-section section-wrap">
         <div className="section-heading"><div><span className="kicker">04 — LA COLLECTION COMPLÈTE</span><h2>{rtl ? "جميع العطور" : "Tous les parfums"}</h2><p>{rtl ? "اكتشف المجموعة كاملة واختر عطرك المفضل." : "Toute la collection Riheti, réunie au même endroit."}</p></div></div>
         <div className="catalog-tools">
           <label className="catalog-search"><Search size={18}/><input value={searchTerm} onChange={e => {setSearchTerm(e.target.value);setPage(1);}} placeholder={rtl ? "ابحث عن عطر..." : "Rechercher un parfum..."} /></label>
@@ -274,18 +279,18 @@ export default function Storefront({ initialLocale, catalogOnly = false }: { ini
           {!pagedProducts.length && <p className="no-products">{rtl ? "لم يتم العثور على عطور مطابقة." : "Aucun parfum ne correspond à votre recherche."}</p>}
         </div>
         {pageCount > 1 && <div className="pagination"><button disabled={page===1} onClick={()=>setPage(p=>Math.max(1,p-1))} aria-label="Previous page"><ArrowLeft size={17}/></button><span>{page} / {pageCount}</span><button disabled={page===pageCount} onClick={()=>setPage(p=>Math.min(pageCount,p+1))} aria-label="Next page"><ArrowRight size={17}/></button></div>}
-      </section>
-      <section className="testimonials section-wrap"><div className="section-heading"><div><span className="kicker">05 — PAROLES DE CLIENTS</span><h2>{rtl ? "تجارب محبي Riheti" : "Ils parlent de Riheti"}</h2><p>{rtl ? "أمثلة توضيحية للتصميم، وليست تقييمات زبناء حقيقية." : "Exemples de présentation — pas encore des avis clients vérifiés."}</p></div></div><div className="testimonial-grid">
+      </section>}
+      {!catalogOnly && <section className="testimonials section-wrap"><div className="section-heading"><div><span className="kicker">05 — PAROLES DE CLIENTS</span><h2>{rtl ? "تجارب محبي Riheti" : "Ils parlent de Riheti"}</h2><p>{rtl ? "أمثلة توضيحية للتصميم، وليست تقييمات زبناء حقيقية." : "Exemples de présentation — pas encore des avis clients vérifiés."}</p></div></div><div className="testimonial-grid">
         {[{name:"سلمى — الدار البيضاء",city:"Casablanca",text:"عجبني التغليف والرائحة ديال الورد، والتواصل كان سهل."},{name:"ياسين — الرباط",city:"Rabat",text:"رائحة زوينة وثمن مناسب، تجربة شراء بسيطة."},{name:"مريم — مراكش",city:"Marrakech",text:"عجبني اختيار العطور الشرقية، والتوصيل كان واضح."}].map((review,i)=><article className="testimonial-card" key={review.city}><div className="testimonial-top"><span className="avatar">{["س","ي","م"][i]}</span><div><b>{review.name}</b><small>{review.city}</small></div><span className="sample-tag">{rtl ? "مثال" : "Exemple"}</span></div><div className="stars">★★★★★</div><p>{review.text}</p></article>)}
       </div></section>
-      <section className="quote-section"><span className="kicker">L’ESSENCE DE RIHETI</span><p>« Le parfum est la forme la plus intense du souvenir. »</p><span className="quote-line" /></section>
+      {!catalogOnly && <section className="quote-section"><span className="kicker">L’ESSENCE DE RIHETI</span><p>« Le parfum est la forme la plus intense du souvenir. »</p><span className="quote-line" /></section>}
 
       <a className="whatsapp-float" href="https://wa.me/212664838263" target="_blank" rel="noreferrer" aria-label="Contact Riheti sur WhatsApp"><MessageCircle size={25} /><span>WhatsApp</span></a>
       <nav className="mobile-app-nav" aria-label={rtl ? "التنقل الرئيسي" : "Navigation principale"}>
         <button onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}><Home size={20} /><span>{rtl ? "الرئيسية" : "Accueil"}</span></button>
         <button onClick={() => chooseCategory("all")}><LayoutGrid size={20} /><span>{rtl ? "المجموعات" : "Collections"}</span></button>
         <a href="https://wa.me/212664838263" target="_blank" rel="noreferrer"><MessageCircle size={20} /><span>WhatsApp</span></a>
-        <button onClick={() => document.getElementById("collection")?.scrollIntoView({ behavior: "smooth" })}><ShoppingBag size={20} /><span>{rtl ? "تسوّق" : "Boutique"}</span></button>
+        <button onClick={() => window.location.href = "/products"}><ShoppingBag size={20} /><span>{rtl ? "تسوّق" : "Boutique"}</span></button>
       </nav>
       <footer className="footer">
         <div className="footer-main"><div className="footer-brand"><a className="brand brand-light" href="#"><span className="brand-mark">R.</span><span>Riheti<small>MAISON DE PARFUM</small></span></a><p>{t.footer}</p></div><div><h4>{t.categories}</h4>{categoryKeys.map(key => <button className="footer-link" key={key} onClick={() => chooseCategory(key)}>{categoryTitle(key)}</button>)}</div><div><h4>{t.contact}</h4><a className="footer-link" href="https://wa.me/212664838263" target="_blank" rel="noreferrer">WhatsApp · 0664838263</a><span className="footer-link">Maroc</span></div></div>
