@@ -28,7 +28,7 @@ const products: Product[] = [
   { id: 3, name: "Ambre Sultan", subtitle: "Oriental · Épicé · Chaleureux", category: "oriental", image: "https://images.unsplash.com/photo-1615634260167-c8cdede054de?auto=format&fit=crop&w=900&q=88", price: 40, prices: { 20: 24, 30: 40, 50: 49 }, descriptionAr: "دفء شرقي غني بلمسات التوابل والعنبر. عطر يمنح إحساساً بالفخامة والدفء، ويلائم الأجواء الباردة والسهرات.", descriptionFr: "Un sillage oriental chaleureux où les épices rencontrent l’ambre. Une fragrance enveloppante, parfaite pour les soirées et les journées fraîches.", notesAr: "الطابع: عنبر · توابل · دفء شرقي", notesFr: "Accords : ambre · épices · chaleur orientale" },
   { id: 4, name: "Musk Blanc", subtitle: "Propre · Musqué · Subtil", category: "unisex", image: "https://images.unsplash.com/photo-1592945403244-b3fbafd7f539?auto=format&fit=crop&w=900&q=88", price: 40, prices: { 20: 24, 30: 40, 50: 49 }, descriptionAr: "رائحة نظيفة وهادئة بطابع مسكي ناعم، تمنح إحساساً بالانتعاش والنظافة دون مبالغة. اختيار يومي أنيق ومناسب للجنسين.", descriptionFr: "Une sensation de fraîcheur propre et douce, portée par un accord musqué subtil. Discret et élégant, idéal au quotidien et pour tous.", notesAr: "الطابع: مسك أبيض · نظافة · انتعاش", notesFr: "Accords : musc blanc · propre · frais", badge: "Nouveau" },
   { id: 5, name: "Bois Noir", subtitle: "Boisé · Fumé · Élégant", category: "men", image: "https://images.unsplash.com/photo-1595425970377-c9703cf48b6d?auto=format&fit=crop&w=900&q=88", price: 40, prices: { 20: 24, 30: 40, 50: 49 }, descriptionAr: "طابع خشبي عميق مع لمسة دخانية أنيقة. عطر لمن يفضل الروائح الهادئة والقوية في الوقت نفسه، مناسب للمساء والإطلالات الرسمية.", descriptionFr: "Un caractère boisé profond relevé d’une nuance fumée. Une fragrance sobre et sophistiquée, pensée pour les soirées et les styles élégants.", notesAr: "الطابع: أخشاب داكنة · لمسة دخانية · أناقة", notesFr: "Accords : bois sombres · nuance fumée · élégance" },
-  { id: 6, name: "Fleur de Nuit", subtitle: "Floral · Vanillé · Sensuel", category: "women", image: "https://images.unsplash.com/photo-1590736969955-71cc94901144?auto=format&fit=crop&w=900&q=88", price: 40, prices: { 20: 24, 30: 40, 50: 49 }, descriptionAr: "مزيج زهري ناعم بلمسة فانيليا دافئة، يوازن بين الرقة والجاذبية. مناسب للمواعيد والسهرات ولمن يحب الروائح الحلوة المتوازنة.", descriptionFr: "Un accord floral délicat enveloppé d’une douceur vanillée. Sensuel sans être excessif, idéal pour les rendez-vous et les soirées.", notesAr: "الطابع: زهور · فانيليا · دفء ناعم", notesFr: "Accords : fleurs · vanille · douceur chaleureuse" },
+  { id: 6, name: "Fleur de Nuit", subtitle: "Floral · Vanillé · Sensuel", category: "women", image: "https://images.unsplash.com/photo-1592945403244-b3fbafd7f539?auto=format&fit=crop&w=900&q=88", price: 40, prices: { 20: 24, 30: 40, 50: 49 }, descriptionAr: "مزيج زهري ناعم بلمسة فانيليا دافئة، يوازن بين الرقة والجاذبية. مناسب للمواعيد والسهرات ولمن يحب الروائح الحلوة المتوازنة.", descriptionFr: "Un accord floral délicat enveloppé d’une douceur vanillée. Sensuel sans être excessif, idéal pour les rendez-vous et les soirées.", notesAr: "الطابع: زهور · فانيليا · دفء ناعم", notesFr: "Accords : fleurs · vanille · douceur chaleureuse" },
   { id: 7, name: "Oud Mystique", subtitle: "Oud · Safran · Ambre", category: "oriental", image: "https://images.unsplash.com/photo-1595535373192-fc8935bacd89?auto=format&fit=crop&w=900&q=88", price: 40, prices: { 20: 24, 30: 40, 50: 49 }, descriptionAr: "نفحات شرقية مستوحاة من العود والزعفران والعنبر، بطابع غني وغامض يترك انطباعاً مميزاً. اختيار لمحبي العطور الشرقية الدافئة.", descriptionFr: "Une interprétation orientale autour d’accords de oud, de safran et d’ambre. Riche et mystérieuse, elle séduira les amateurs de sillages chaleureux.", notesAr: "الطابع: عود · زعفران · عنبر", notesFr: "Accords : oud · safran · ambre" },
   { id: 8, name: "Cèdre & Coton", subtitle: "Frais · Boisé · Mixte", category: "unisex", image: "https://images.unsplash.com/photo-1595425970377-c9703cf48b6d?auto=format&fit=crop&w=900&q=88", price: 40, prices: { 20: 24, 30: 40, 50: 49 }, descriptionAr: "توازن بين انتعاش القطن ودفء خشب الأرز، برائحة نظيفة وخفيفة تناسب مختلف الأذواق والأوقات. عطر يومي للجنسين.", descriptionFr: "L’équilibre entre la fraîcheur du coton et la douceur boisée du cèdre. Un parfum mixte, léger et facile à porter en toute occasion.", notesAr: "الطابع: قطن منعش · أرز · أخشاب ناعمة", notesFr: "Accords : coton frais · cèdre · bois doux" },
 ];
@@ -78,7 +78,7 @@ const copy = {
 const categoryKeys: Exclude<Category, "all">[] = ["men", "women", "oriental", "unisex"];
 const categoryImages: Record<Exclude<Category, "all">, string> = {
   men: "https://images.unsplash.com/photo-1594035910387-fea47794261f?auto=format&fit=crop&w=1000&q=88",
-  women: "https://images.unsplash.com/photo-1587017539504-67cf752f08b7?auto=format&fit=crop&w=1000&q=88",
+  women: "https://images.unsplash.com/photo-1592945403244-b3fbafd7f539?auto=format&fit=crop&w=1000&q=88",
   oriental: "https://images.unsplash.com/photo-1615634260167-c8cdede054de?auto=format&fit=crop&w=1000&q=88",
   unisex: "https://images.unsplash.com/photo-1592945403244-b3fbafd7f539?auto=format&fit=crop&w=1000&q=88"
 };
@@ -169,7 +169,7 @@ export default function Storefront({ initialLocale }: { initialLocale: Locale })
         <div className="hero-stage">
           <div className="hero-bottle-wrap" key={activeHero.product.id}>
             <div className="hero-orbit" />
-            <img className="hero-bottle" src={activeHero.product.image} alt={activeHero.product.name} />
+            <img className="hero-bottle" src={activeHero.product.image} alt={activeHero.product.name} onError={e => { e.currentTarget.onerror = null; e.currentTarget.src = "https://images.unsplash.com/photo-1594035910387-fea47794261f?auto=format&fit=crop&w=900&q=85"; }} />
             <span className="hero-bottle-label">RIHETI</span>
           </div>
         </div>
@@ -191,7 +191,7 @@ export default function Storefront({ initialLocale }: { initialLocale: Locale })
         <div className="section-heading"><div><span className="kicker">01 — COLLECTIONS</span><h2>{t.collection}</h2><p>{t.collectionText}</p></div><button className="text-link" onClick={() => chooseCategory("all")}>{t.all} {rtl ? <ArrowLeft size={16} /> : <ArrowRight size={16} />}</button></div>
         <div className="category-grid">
           {categoryKeys.map((key, i) => <button className="category-card" key={key} onClick={() => chooseCategory(key)}>
-            <img src={categoryImages[key]} alt={categoryTitle(key)} loading="lazy" />
+            <img src={categoryImages[key]} alt={categoryTitle(key)} loading="lazy" onError={e => { e.currentTarget.onerror = null; e.currentTarget.src = "https://images.unsplash.com/photo-1594035910387-fea47794261f?auto=format&fit=crop&w=1000&q=85"; }} />
             <span className="category-number">0{i + 1}</span><span className="category-label">{categoryTitle(key)} <ArrowLeft size={17} /></span>
           </button>)}
         </div>
@@ -205,7 +205,7 @@ export default function Storefront({ initialLocale }: { initialLocale: Locale })
         <div className="product-grid">
           {visibleProducts.map((product, i) => <article className="product-card" key={product.id}>
             <button className="product-photo" onClick={() => { setSelected(product); setSize(30); setQuantity(1); }} aria-label={t.select + " " + product.name}>
-              <img src={product.image} alt={product.name} loading={i < 4 ? "eager" : "lazy"} />
+              <img src={product.image} alt={product.name} loading={i < 4 ? "eager" : "lazy"} onError={e => { e.currentTarget.onerror = null; e.currentTarget.src = "https://images.unsplash.com/photo-1594035910387-fea47794261f?auto=format&fit=crop&w=900&q=85"; }} />
               {product.badge && <span className="product-badge">{product.badge}</span>}
               <span className="quick-add"><Plus size={18} /></span>
             </button>
@@ -242,7 +242,7 @@ export default function Storefront({ initialLocale }: { initialLocale: Locale })
 
       {selected && <div className="modal-backdrop" onClick={() => setSelected(null)}><section className="order-modal" role="dialog" aria-modal="true" aria-label={t.select} onClick={e => e.stopPropagation()}>
         <button className="modal-close" onClick={() => setSelected(null)} aria-label={t.close}><X /></button>
-        <div className="modal-image"><img src={selected.image} alt={selected.name} /></div>
+        <div className="modal-image"><img src={selected.image} alt={selected.name} onError={e => { e.currentTarget.onerror = null; e.currentTarget.src = "https://images.unsplash.com/photo-1594035910387-fea47794261f?auto=format&fit=crop&w=900&q=85"; }} /></div>
         <div className="modal-details"><span className="kicker">RIHETI — EAU DE PARFUM</span><h2>{selected.name}</h2><p>{selected.subtitle}</p><div className="product-story"><p>{rtl ? selected.descriptionAr : selected.descriptionFr}</p><div className="product-notes"><b>{rtl ? "الطابع العطري" : "Univers olfactif"}</b><span>{rtl ? selected.notesAr : selected.notesFr}</span></div></div>
           <div className="choice-block"><label>{rtl ? "الاسم الكامل" : "Nom complet"}</label><input required value={customerName} onChange={e=>setCustomerName(e.target.value)} className="customer-field" /></div>
           <div className="choice-block"><label>{rtl ? "رقم الهاتف" : "Téléphone"}</label><input required value={customerPhone} onChange={e=>setCustomerPhone(e.target.value)} className="customer-field" /></div>
