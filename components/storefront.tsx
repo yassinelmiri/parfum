@@ -199,7 +199,7 @@ export default function Storefront({ initialLocale, catalogOnly = false }: { ini
         <button className="icon-button mobile-menu" aria-label={t.menu} onClick={() => setMenuOpen(!menuOpen)}>{menuOpen ? <X /> : <Menu />}</button>
         <a className="brand" href="#" aria-label="Riheti Parfum"><span className="brand-mark">R.</span><span>Riheti<small>MAISON DE PARFUM</small></span></a>
         <nav className={menuOpen ? "nav nav-open" : "nav"}>
-          <button onClick={() => chooseCategory("all")}>{t.nav[0]}</button>
+          <button onClick={() => window.location.href = "/"}>{t.nav[0]}</button>
           <button onClick={() => chooseCategory("men")}>{t.nav[1]}</button>
           <button onClick={() => chooseCategory("women")}>{t.nav[2]}</button>
           <button onClick={() => chooseCategory("oriental")}>{t.nav[3]}</button>
@@ -291,7 +291,7 @@ export default function Storefront({ initialLocale, catalogOnly = false }: { ini
 
       <a className="whatsapp-float" href="https://wa.me/212664838263" target="_blank" rel="noreferrer" aria-label="Contact Riheti sur WhatsApp"><MessageCircle size={25} /><span>WhatsApp</span></a>
       <nav className="mobile-app-nav" aria-label={rtl ? "التنقل الرئيسي" : "Navigation principale"}>
-        <button onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}><Home size={20} /><span>{rtl ? "الرئيسية" : "Accueil"}</span></button>
+        <button onClick={() => window.location.href = "/"}><Home size={20} /><span>{rtl ? "الرئيسية" : "Accueil"}</span></button>
         <button onClick={() => chooseCategory("all")}><LayoutGrid size={20} /><span>{rtl ? "المجموعات" : "Collections"}</span></button>
         <a href="https://wa.me/212664838263" target="_blank" rel="noreferrer"><MessageCircle size={20} /><span>WhatsApp</span></a>
         <button onClick={() => window.location.href = "/products"}><ShoppingBag size={20} /><span>{rtl ? "تسوّق" : "Boutique"}</span></button>
@@ -308,7 +308,7 @@ export default function Storefront({ initialLocale, catalogOnly = false }: { ini
         <h2 id="promo-title">{rtl ? "هدية خاصة بك!" : "Une surprise vous attend !"}</h2>
         <p className="promo-lead">{rtl ? "اشترِ 3 عطور واحصل على العطر الرابع مجاناً" : "Achetez 3 parfums et recevez le 4ème gratuitement"}</p>
         <p className="promo-caption">{rtl ? "اكتشف مجموعتنا واختر عطورك المفضلة." : "Découvrez notre collection et choisissez vos parfums préférés."}</p>
-        <button className="primary-button promo-cta" onClick={() => { setPromoOpen(false); document.getElementById("collection")?.scrollIntoView({ behavior: "smooth" }); }}>{rtl ? "اكتشف العطور" : "Découvrir les parfums"} {rtl ? <ArrowLeft size={17} /> : <ArrowRight size={17} />}</button>
+        <button className="primary-button promo-cta" onClick={() => { setPromoOpen(false); window.location.href = "/products"; }}>{rtl ? "اكتشف العطور" : "Découvrir les parfums"} {rtl ? <ArrowLeft size={17} /> : <ArrowRight size={17} />}</button>
         <button className="promo-dismiss" onClick={() => setPromoOpen(false)}>{rtl ? "ربما لاحقاً" : "Peut-être plus tard"}</button>
       </section></div>}
 
