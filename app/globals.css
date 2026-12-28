@@ -279,7 +279,7 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid var(-
 
 
 /* Riheti — liquid water surface with cursor/touch parallax */
-.store{position:relative;isolation:isolate;background:transparent;--water-x:0;--water-y:0}
+.store{position:relative;isolation:isolate;background:transparent;--water-x:0px;--water-y:0px;--water-light-x:0px;--water-light-y:0px}
 .water-atmosphere{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden;isolation:isolate;background:
  radial-gradient(ellipse at 50% 110%,rgba(91,167,213,.18),transparent 54%),
  linear-gradient(145deg,rgba(4,20,39,.16),rgba(17,81,130,.10) 48%,rgba(3,24,47,.18))}
@@ -293,7 +293,7 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid var(-
  linear-gradient(130deg,rgba(1,20,42,.22),rgba(67,151,203,.16),rgba(3,25,48,.25));
  background-size:130% 130%,130% 130%,140% 140%,180% 180%,100% 100%;
  filter:url(#riheti-liquid-distortion) blur(1px);opacity:.78;
- transform:translate3d(calc(var(--water-x)*-13px),calc(var(--water-y)*-10px),0) scale(1.04);
+ transform:translate3d(var(--water-x),var(--water-y),0) scale(1.04);
  animation:riheti-liquid-drift 19s ease-in-out infinite alternate}
 .water-atmosphere__light{inset:-12%;background:
  radial-gradient(ellipse at 18% 76%,rgba(185,229,255,.32),transparent 22%),
@@ -301,10 +301,10 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid var(-
  radial-gradient(ellipse at 52% 52%,rgba(255,255,255,.15),transparent 35%),
  repeating-linear-gradient(118deg,transparent 0 46px,rgba(255,255,255,.10) 48px,transparent 51px 94px);
  mix-blend-mode:screen;filter:blur(13px);opacity:.62;
- transform:translate3d(calc(var(--water-x)*19px),calc(var(--water-y)*14px),0) rotate(calc(var(--water-x)*1.5deg));
+ transform:translate3d(var(--water-light-x),var(--water-light-y),0);
  animation:riheti-water-glints 13s ease-in-out infinite alternate}
 .store>:not(.water-atmosphere):not(.fragrance-spray-layer){position:relative;z-index:1}
-@keyframes riheti-liquid-drift{0%{background-position:0% 15%,100% 0%,40% 100%,0% 0%,center;transform:translate3d(calc(var(--water-x)*-13px - 1%),calc(var(--water-y)*-10px),0) scale(1.04)}100%{background-position:80% 85%,10% 60%,100% 10%,100% 100%,center;transform:translate3d(calc(var(--water-x)*-13px + 1%),calc(var(--water-y)*-10px - 1%),0) scale(1.08)}}
+@keyframes riheti-liquid-drift{0%{background-position:0% 15%,100% 0%,40% 100%,0% 0%,center;transform:translate3d(var(--water-x),var(--water-y),0) scale(1.04)}100%{background-position:80% 85%,10% 60%,100% 10%,100% 100%,center;transform:translate3d(var(--water-x),var(--water-y),0) scale(1.08)}}
 @keyframes riheti-water-glints{0%{background-position:0% 60%,100% 10%,30% 50%,0 0;opacity:.38}100%{background-position:100% 30%,0% 90%,80% 40%,100px 80px;opacity:.72}}
 
 /* Realistic atomizer mist: vapor bloom, fine droplets and soft liquid glint */
