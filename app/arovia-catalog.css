@@ -67,3 +67,42 @@ body{background:#fff8f7;color:var(--ink)}
  .category-section{padding-top:58px;padding-bottom:54px}
 }
 @media(prefers-reduced-motion:reduce){.product-card,.product-photo img{transition:none!important}}
+
+
+/* Mobile checkout: keep the WhatsApp action visible without scrolling */
+@media(max-width:640px){
+  .modal-backdrop:has(.order-modal){
+    display:block;
+    overflow-y:auto;
+    overscroll-behavior:contain;
+    padding:10px 10px calc(82px + env(safe-area-inset-bottom));
+  }
+  .order-modal{
+    display:grid;
+    grid-template-columns:minmax(0,1fr);
+    width:min(100%,430px);
+    max-height:none;
+    height:auto;
+    margin:0 auto;
+    overflow:visible;
+  }
+  .modal-image{height:150px;min-height:150px}
+  .modal-details{
+    min-height:0;
+    max-height:none;
+    overflow:visible;
+    padding:18px 16px calc(92px + env(safe-area-inset-bottom));
+  }
+  .modal-details .whatsapp-button{
+    position:fixed;
+    z-index:40;
+    left:50%;
+    right:auto;
+    bottom:max(10px,env(safe-area-inset-bottom));
+    transform:translateX(-50%);
+    width:min(calc(100% - 28px),402px);
+    min-height:54px;
+    box-shadow:0 8px 28px rgba(80,10,28,.28);
+  }
+  .modal-details .order-note{display:none}
+}
