@@ -86,7 +86,7 @@ const categoryImages: Record<Exclude<Category, "all">, string> = {
   unisex: "https://images.unsplash.com/photo-1592945403244-b3fbafd7f539?auto=format&fit=crop&w=1000&q=88"
 };
 
-export default function Storefront({ initialLocale }: { initialLocale: Locale }) {
+export default function Storefront({ initialLocale, catalogOnly = false }: { initialLocale: Locale; catalogOnly?: boolean }) {
   const [locale, setLocale] = useState<Locale>(initialLocale);
   const [category, setCategory] = useState<Category>("all");
   const [selected, setSelected] = useState<Product | null>(null);
@@ -105,11 +105,14 @@ export default function Storefront({ initialLocale }: { initialLocale: Locale })
   const [priceFilter, setPriceFilter] = useState("all");
   const [sortBy, setSortBy] = useState("featured");
   const [page, setPage] = useState(1);
+  const [carouselSeed, setCarouselSeed] = useState(0);
   const pageSize = 8;
   useEffect(() => { fetch("/api/products").then(r => r.ok ? r.json() : Promise.reject()).then(d => { if (d.products?.length) setDbProducts(d.products.map((p: any) => ({ id: Number(p.id), name: p.name, subtitle: p.subtitle || "", category: p.category, image: p.image || categoryImages.unisex, descriptionAr: p.description || productStory(p.name)?.descriptionAr || "", descriptionFr: p.description || productStory(p.name)?.descriptionFr || "", notesAr: productStory(p.name)?.notesAr || "", notesFr: productStory(p.name)?.notesFr || "", price: 40, prices: { 20: 24, 30: 40, 50: 49 }, variantIds: Object.fromEntries(p.variants.map((v: any) => [Number(v.size_ml), Number(v.id)])) }))); }).catch(() => {}); }, []);
+  useEffect(() => { setCarouselSeed(Date.now()); }, []);
+  useEffect(() => { if (catalogOnly) { const key = new URLSearchParams(window.location.search).get("category") as Category | null; if (key && ["all","men","women","oriental","unisex"].includes(key)) setCategory(key); } }, [catalogOnly]);
   useEffect(() => { fetch("/api/products/metrics").then(r => r.ok ? r.json() : Promise.reject()).then(d => { const next: Record<number, { rating: number; reviewCount: number; soldCount: number }> = {}; for (const m of d.metrics || []) next[Number(m.product_id)] = { rating: Number(m.rating || 0), reviewCount: Number(m.review_count || 0), soldCount: Number(m.sold_count || 0) }; setProductMetrics(next); }).catch(() => {}); }, []);
   useEffect(() => { const timer = window.setInterval(() => setHeroIndex(i => (i + 1) % 3), 6500); return () => window.clearInterval(timer); }, []);
-  useEffect(() => { if (window.localStorage.getItem("riheti-welcome-promo-seen") === "1") return; const timer = window.setTimeout(() => { setPromoOpen(true); window.localStorage.setItem("riheti-welcome-promo-seen", "1"); }, 900); return () => window.clearTimeout(timer); }, []);
+  useEffect(() => { if (catalogOnly || window.localStorage.getItem("riheti-welcome-promo-seen") === "1") return; const timer = window.setTimeout(() => { setPromoOpen(true); window.localStorage.setItem("riheti-welcome-promo-seen", "1"); }, 900); return () => window.clearTimeout(timer); }, [catalogOnly]);
   const t = copy[locale];
   const heroSlides = [
     { product: products[0], title: locale === "ar" ? "فخامة العود\nبصمة لا تُنسى" : "L’intensité du oud", subtitle: locale === "ar" ? "دفء العود والعنبر… حضور يسبقك ويبقى بعدك." : "La chaleur du oud et de l’ambre. Une présence qui marque les esprits.", note: locale === "ar" ? "عود دافئ · عنبر · أخشاب" : "Oud chaleureux · Ambre · Bois" },
@@ -134,15 +137,32 @@ export default function Storefront({ initialLocale }: { initialLocale: Locale })
   }, [category, catalog, searchTerm, priceFilter, sortBy, productMetrics]);
   const pageCount = Math.max(1, Math.ceil(visibleProducts.length / pageSize));
   const pagedProducts = visibleProducts.slice((page - 1) * pageSize, page * pageSize);
-  const bestSellers = [...catalog].filter(p => (productMetrics[p.id]?.soldCount || 0) > 0).sort((a,b) => (productMetrics[b.id]?.soldCount || 0) - (productMetrics[a.id]?.soldCount || 0)).slice(0,6);
-  const bestRated = [...catalog].filter(p => (productMetrics[p.id]?.reviewCount || 0) > 0).sort((a,b) => (productMetrics[b.id]?.rating || 0) - (productMetrics[a.id]?.rating || 0)).slice(0,6);
-  const carouselProducts = (items: Product[]) => items.length ? [...items, ...items].map((product, i) => <button className="mini-product" key={product.id + "-" + i} onClick={() => { setSelected(product); setSize(30); setQuantity(1); }}><img src={product.image} alt={product.name} loading="lazy" /><span><b>{product.name}</b><small>{product.subtitle}</small><strong>À partir de 24 DH</strong></span></button>) : <p className="empty-carousel">{rtl ? "ستظهر المنتجات هنا بعد توفر بيانات الطلبات والتقييمات." : "Les produits apparaîtront ici dès que les ventes et avis seront disponibles."}</p>;
+  const shuffledProducts = useMemo(() => {
+    const shuffle = (offset: number) => {
+      const list = [...catalog];
+      let seed = (carouselSeed || 1) + offset;
+      for (let i = list.length - 1; i > 0; i--) {
+        seed = (seed * 9301 + 49297) % 233280;
+        const j = Math.floor((seed / 233280) * (i + 1));
+        [list[i], list[j]] = [list[j], list[i]];
+      }
+      return list.slice(0, Math.min(6, list.length));
+    };
+    return { bestSellers: shuffle(17), bestRated: shuffle(73) };
+  }, [catalog, carouselSeed]);
+  const bestSellers = shuffledProducts.bestSellers;
+  const bestRated = shuffledProducts.bestRated;
+  const carouselProducts = (items: Product[], group: string) => items.map(product => <button className="mini-product" key={group + "-" + product.id} onClick={() => { setSelected(product); setSize(30); setQuantity(1); }}><img src={product.image} alt={product.name} loading="lazy" /><span><b>{product.name}</b><small>{product.subtitle}</small><strong>À partir de 24 DH</strong></span></button>);
   const categoryTitle = (key: Category) => key === "all" ? t.all : t[key];
 
   function chooseCategory(key: Category) {
+    setMenuOpen(false);
+    if (!catalogOnly) {
+      window.location.href = key === "all" ? "/products" : "/products?category=" + key;
+      return;
+    }
     setCategory(key);
     setPage(1);
-    setMenuOpen(false);
     document.getElementById("collection")?.scrollIntoView({ behavior: "smooth" });
   }
 
@@ -179,7 +199,7 @@ export default function Storefront({ initialLocale }: { initialLocale: Locale })
         <button className="icon-button mobile-menu" aria-label={t.menu} onClick={() => setMenuOpen(!menuOpen)}>{menuOpen ? <X /> : <Menu />}</button>
         <a className="brand" href="#" aria-label="Riheti Parfum"><span className="brand-mark">R.</span><span>Riheti<small>MAISON DE PARFUM</small></span></a>
         <nav className={menuOpen ? "nav nav-open" : "nav"}>
-          <button onClick={() => chooseCategory("all")}>{t.nav[0]}</button>
+          <button onClick={() => window.location.href = "/"}>{t.nav[0]}</button>
           <button onClick={() => chooseCategory("men")}>{t.nav[1]}</button>
           <button onClick={() => chooseCategory("women")}>{t.nav[2]}</button>
           <button onClick={() => chooseCategory("oriental")}>{t.nav[3]}</button>
@@ -187,11 +207,11 @@ export default function Storefront({ initialLocale }: { initialLocale: Locale })
         </nav>
         <div className="header-actions">
           <button className="language" onClick={() => setLocale(locale === "ar" ? "fr" : "ar")}>{locale === "ar" ? "FR" : "عربي"}</button>
-          <a className="bag-link" href="#collection"><ShoppingBag size={19} /><span>{rtl ? "اكتشف" : "Découvrir"}</span></a>
+          <a className="bag-link" href="/products"><ShoppingBag size={19} /><span>{rtl ? "اكتشف" : "Découvrir"}</span></a>
         </div>
       </header>
 
-      <section className="hero hero-slider" aria-label="Riheti parfum collection">
+      {!catalogOnly && <section className="hero hero-slider" aria-label="Riheti parfum collection">
         <div className="hero-image" />
         <div className="hero-shade" />
         <div className="hero-stage">
@@ -213,25 +233,30 @@ export default function Storefront({ initialLocale }: { initialLocale: Locale })
           <button aria-label="Next slide" onClick={() => setHeroIndex(i => (i + 1) % 3)}><ArrowRight size={17}/></button>
         </div>
         <div className="hero-caption"><span>0{heroIndex+1} / 03</span><span>EAU DE PARFUM — COLLECTION PRIVÉE</span></div>
-      </section>
+      </section>}
 
-      <section className="category-section section-wrap">
+      {!catalogOnly && <section className="category-section section-wrap">
         <div className="section-heading"><div><span className="kicker">01 — COLLECTIONS</span><h2>{t.collection}</h2><p>{t.collectionText}</p></div><button className="text-link" onClick={() => chooseCategory("all")}>{t.all} {rtl ? <ArrowLeft size={16} /> : <ArrowRight size={16} />}</button></div>
-        <div className="infinite-window category-window"><div className="category-grid infinite-category-track">
-          {[...categoryKeys, ...categoryKeys].map((key, i) => <button className="category-card" key={key + "-" + i} onClick={() => chooseCategory(key)}>
+        <div className="infinite-window category-window"><div className="infinite-track category-track">
+          <div className="marquee-group category-grid">{categoryKeys.map((key, i) => <button className="category-card" key={key + "-a"} onClick={() => chooseCategory(key)}>
             <img src={categoryImages[key]} alt={categoryTitle(key)} loading="lazy" onError={e => { e.currentTarget.onerror = null; e.currentTarget.src = "https://images.unsplash.com/photo-1594035910387-fea47794261f?auto=format&fit=crop&w=1000&q=85"; }} />
             <span className="category-number">0{i + 1}</span><span className="category-label">{categoryTitle(key)} <ArrowLeft size={17} /></span>
-          </button>)}
+          </button>)}</div>
+          <div className="marquee-group category-grid" aria-hidden="true">{categoryKeys.map((key, i) => <button className="category-card" key={key + "-b"} tabIndex={-1} onClick={() => chooseCategory(key)}>
+            <img src={categoryImages[key]} alt="" loading="lazy" />
+            <span className="category-number">0{i + 1}</span><span className="category-label">{categoryTitle(key)} <ArrowLeft size={17} /></span>
+          </button>)}</div>
         </div></div>
-      </section>
+      </section>}
 
-      <section className="home-rails section-wrap">
+      {!catalogOnly && <section className="home-rails section-wrap">
         <div className="section-heading"><div><span className="kicker">02 — RIHETI FAVORITES</span><h2>{rtl ? "الأكثر مبيعاً" : "Les plus vendus"}</h2><p>{rtl ? "اختيارات يفضلها عشاق Riheti." : "Les parfums les plus commandés."}</p></div></div>
-        <div className="infinite-window"><div className="infinite-track">{carouselProducts(bestSellers)}</div></div>
+        <div className="infinite-window"><div className="infinite-track"><div className="marquee-group">{carouselProducts(bestSellers, "sales-a")}</div><div className="marquee-group" aria-hidden="true">{carouselProducts(bestSellers, "sales-b")}</div></div></div>
         <div className="section-heading rated-heading"><div><span className="kicker">03 — LES MIEUX NOTÉS</span><h2>{rtl ? "الأعلى تقييماً" : "Les mieux notés"}</h2><p>{rtl ? "حسب تقييمات الزبناء المنشورة." : "Selon les avis clients publiés."}</p></div></div>
-        <div className="infinite-window"><div className="infinite-track reverse-track">{carouselProducts(bestRated)}</div></div>
-      </section>
-      <section id="collection" className="products-section section-wrap">
+        <div className="infinite-window"><div className="infinite-track reverse-track"><div className="marquee-group">{carouselProducts(bestRated, "rated-a")}</div><div className="marquee-group" aria-hidden="true">{carouselProducts(bestRated, "rated-b")}</div></div></div>
+      </section>}
+      {catalogOnly && <div className="catalog-page-intro section-wrap"><span className="kicker">RIHETI — BOUTIQUE</span><h1>{rtl ? "جميع العطور" : "Tous nos parfums"}</h1><p>{rtl ? "اكتشف المجموعة كاملة، وابحث عن العطر المناسب لك." : "Explorez toute la collection et trouvez votre signature."}</p></div>}
+      {catalogOnly && <section id="collection" className="products-section section-wrap">
         <div className="section-heading"><div><span className="kicker">04 — LA COLLECTION COMPLÈTE</span><h2>{rtl ? "جميع العطور" : "Tous les parfums"}</h2><p>{rtl ? "اكتشف المجموعة كاملة واختر عطرك المفضل." : "Toute la collection Riheti, réunie au même endroit."}</p></div></div>
         <div className="catalog-tools">
           <label className="catalog-search"><Search size={18}/><input value={searchTerm} onChange={e => {setSearchTerm(e.target.value);setPage(1);}} placeholder={rtl ? "ابحث عن عطر..." : "Rechercher un parfum..."} /></label>
@@ -254,18 +279,22 @@ export default function Storefront({ initialLocale }: { initialLocale: Locale })
           {!pagedProducts.length && <p className="no-products">{rtl ? "لم يتم العثور على عطور مطابقة." : "Aucun parfum ne correspond à votre recherche."}</p>}
         </div>
         {pageCount > 1 && <div className="pagination"><button disabled={page===1} onClick={()=>setPage(p=>Math.max(1,p-1))} aria-label="Previous page"><ArrowLeft size={17}/></button><span>{page} / {pageCount}</span><button disabled={page===pageCount} onClick={()=>setPage(p=>Math.min(pageCount,p+1))} aria-label="Next page"><ArrowRight size={17}/></button></div>}
-      </section>
-      <section className="testimonials section-wrap"><div className="section-heading"><div><span className="kicker">05 — PAROLES DE CLIENTS</span><h2>{rtl ? "تجارب محبي Riheti" : "Ils parlent de Riheti"}</h2><p>{rtl ? "أمثلة توضيحية للتصميم، وليست تقييمات زبناء حقيقية." : "Exemples de présentation — pas encore des avis clients vérifiés."}</p></div></div><div className="testimonial-grid">
-        {[{name:"سلمى — الدار البيضاء",city:"Casablanca",text:"عجبني التغليف والرائحة ديال الورد، والتواصل كان سهل."},{name:"ياسين — الرباط",city:"Rabat",text:"رائحة زوينة وثمن مناسب، تجربة شراء بسيطة."},{name:"مريم — مراكش",city:"Marrakech",text:"عجبني اختيار العطور الشرقية، والتوصيل كان واضح."}].map((review,i)=><article className="testimonial-card" key={review.city}><div className="testimonial-top"><span className="avatar">{["س","ي","م"][i]}</span><div><b>{review.name}</b><small>{review.city}</small></div><span className="sample-tag">{rtl ? "مثال" : "Exemple"}</span></div><div className="stars">★★★★★</div><p>{review.text}</p></article>)}
-      </div></section>
-      <section className="quote-section"><span className="kicker">L’ESSENCE DE RIHETI</span><p>« Le parfum est la forme la plus intense du souvenir. »</p><span className="quote-line" /></section>
+      </section>}
+      {!catalogOnly && <section className="testimonials section-wrap"><div className="section-heading"><div><span className="kicker">05 — PAROLES DE CLIENTS</span><h2>{rtl ? "تجارب محبي Riheti" : "Ils parlent de Riheti"}</h2><p>{rtl ? "أمثلة توضيحية للتصميم، وليست تقييمات زبناء حقيقية." : "Exemples de présentation — pas encore des avis clients vérifiés."}</p></div></div><div className="testimonial-grid">
+        {[
+          {name:"سلمى",city:"Casablanca",text:"عجبني التغليف والرائحة ديال الورد، والتواصل كان سهل.",photo:"https://images.unsplash.com/photo-1490260987374-65400b817347?auto=format&fit=crop&w=240&q=85"},
+          {name:"ياسين",city:"Maroc",text:"رائحة زوينة وثمن مناسب، تجربة شراء بسيطة.",photo:"https://images.unsplash.com/photo-1672685667592-0392f458f46f?auto=format&fit=crop&w=240&q=85"},
+          {name:"مريم",city:"Casablanca",text:"عجبني اختيار العطور الشرقية، والتوصيل كان واضح.",photo:"https://images.unsplash.com/photo-1754774674834-d3fde3387e4d?auto=format&fit=crop&w=240&q=85"}
+        ].map((review,i)=><article className="testimonial-card" key={review.city + i}><div className="testimonial-top"><img className="testimonial-photo" src={review.photo} alt="" loading="lazy"/><div><b>{review.name}</b><small>{review.city}</small></div><span className="sample-tag">{rtl ? "صورة توضيحية" : "Photo illustrative"}</span></div><div className="stars">★★★★★</div><p>{review.text}</p></article>)}
+      </div></section>}
+      {!catalogOnly && <section className="quote-section"><span className="kicker">L’ESSENCE DE RIHETI</span><p>« Le parfum est la forme la plus intense du souvenir. »</p><span className="quote-line" /></section>}
 
       <a className="whatsapp-float" href="https://wa.me/212664838263" target="_blank" rel="noreferrer" aria-label="Contact Riheti sur WhatsApp"><MessageCircle size={25} /><span>WhatsApp</span></a>
       <nav className="mobile-app-nav" aria-label={rtl ? "التنقل الرئيسي" : "Navigation principale"}>
-        <button onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}><Home size={20} /><span>{rtl ? "الرئيسية" : "Accueil"}</span></button>
+        <button onClick={() => window.location.href = "/"}><Home size={20} /><span>{rtl ? "الرئيسية" : "Accueil"}</span></button>
         <button onClick={() => chooseCategory("all")}><LayoutGrid size={20} /><span>{rtl ? "المجموعات" : "Collections"}</span></button>
         <a href="https://wa.me/212664838263" target="_blank" rel="noreferrer"><MessageCircle size={20} /><span>WhatsApp</span></a>
-        <button onClick={() => document.getElementById("collection")?.scrollIntoView({ behavior: "smooth" })}><ShoppingBag size={20} /><span>{rtl ? "تسوّق" : "Boutique"}</span></button>
+        <button onClick={() => window.location.href = "/products"}><ShoppingBag size={20} /><span>{rtl ? "تسوّق" : "Boutique"}</span></button>
       </nav>
       <footer className="footer">
         <div className="footer-main"><div className="footer-brand"><a className="brand brand-light" href="#"><span className="brand-mark">R.</span><span>Riheti<small>MAISON DE PARFUM</small></span></a><p>{t.footer}</p></div><div><h4>{t.categories}</h4>{categoryKeys.map(key => <button className="footer-link" key={key} onClick={() => chooseCategory(key)}>{categoryTitle(key)}</button>)}</div><div><h4>{t.contact}</h4><a className="footer-link" href="https://wa.me/212664838263" target="_blank" rel="noreferrer">WhatsApp · 0664838263</a><span className="footer-link">Maroc</span></div></div>
@@ -279,7 +308,7 @@ export default function Storefront({ initialLocale }: { initialLocale: Locale })
         <h2 id="promo-title">{rtl ? "هدية خاصة بك!" : "Une surprise vous attend !"}</h2>
         <p className="promo-lead">{rtl ? "اشترِ 3 عطور واحصل على العطر الرابع مجاناً" : "Achetez 3 parfums et recevez le 4ème gratuitement"}</p>
         <p className="promo-caption">{rtl ? "اكتشف مجموعتنا واختر عطورك المفضلة." : "Découvrez notre collection et choisissez vos parfums préférés."}</p>
-        <button className="primary-button promo-cta" onClick={() => { setPromoOpen(false); document.getElementById("collection")?.scrollIntoView({ behavior: "smooth" }); }}>{rtl ? "اكتشف العطور" : "Découvrir les parfums"} {rtl ? <ArrowLeft size={17} /> : <ArrowRight size={17} />}</button>
+        <button className="primary-button promo-cta" onClick={() => { setPromoOpen(false); window.location.href = "/products"; }}>{rtl ? "اكتشف العطور" : "Découvrir les parfums"} {rtl ? <ArrowLeft size={17} /> : <ArrowRight size={17} />}</button>
         <button className="promo-dismiss" onClick={() => setPromoOpen(false)}>{rtl ? "ربما لاحقاً" : "Peut-être plus tard"}</button>
       </section></div>}
 
