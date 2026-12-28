@@ -255,3 +255,5 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid var(-
  .catalog-page-intro{padding:35px 0 5px}
 }
 @media(prefers-reduced-motion:reduce){.infinite-track{animation:none!important;transform:none!important}}
+
+.infinite-window:hover .infinite-track{animation-play-state:running!important}
