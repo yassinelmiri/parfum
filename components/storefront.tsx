@@ -106,6 +106,7 @@ export default function Storefront({ initialLocale, catalogOnly = false }: { ini
   const [sortBy, setSortBy] = useState("featured");
   const [page, setPage] = useState(1);
   const [carouselSeed, setCarouselSeed] = useState(0);
+  const [sprayBursts, setSprayBursts] = useState<Array<{ id: number; x: number; y: number }>>([]);
   const pageSize = 8;
   useEffect(() => { fetch("/api/products").then(r => r.ok ? r.json() : Promise.reject()).then(d => { if (d.products?.length) setDbProducts(d.products.map((p: any) => ({ id: Number(p.id), name: p.name, subtitle: p.subtitle || "", category: p.category, image: p.image || categoryImages.unisex, descriptionAr: p.description || productStory(p.name)?.descriptionAr || "", descriptionFr: p.description || productStory(p.name)?.descriptionFr || "", notesAr: productStory(p.name)?.notesAr || "", notesFr: productStory(p.name)?.notesFr || "", price: 40, prices: { 20: 24, 30: 40, 50: 49 }, variantIds: Object.fromEntries(p.variants.map((v: any) => [Number(v.size_ml), Number(v.id)])) }))); }).catch(() => {}); }, []);
   useEffect(() => { setCarouselSeed(Date.now()); }, []);
@@ -155,6 +156,12 @@ export default function Storefront({ initialLocale, catalogOnly = false }: { ini
   const carouselProducts = (items: Product[], group: string) => items.map(product => <button className="mini-product" key={group + "-" + product.id} onClick={() => { setSelected(product); setSize(30); setQuantity(1); }}><img src={product.image} alt={product.name} loading="lazy" /><span><b>{product.name}</b><small>{product.subtitle}</small><strong>À partir de 24 DH</strong></span></button>);
   const categoryTitle = (key: Category) => key === "all" ? t.all : t[key];
 
+  function triggerFragranceSpray(event: React.PointerEvent<HTMLElement>) {
+    const id = Date.now() + Math.floor(Math.random() * 1000);
+    setSprayBursts(current => [...current.slice(-7), { id, x: event.clientX, y: event.clientY }]);
+    window.setTimeout(() => setSprayBursts(current => current.filter(item => item.id !== id)), 850);
+  }
+
   function chooseCategory(key: Category) {
     setMenuOpen(false);
     if (!catalogOnly) {
@@ -193,7 +200,9 @@ export default function Storefront({ initialLocale, catalogOnly = false }: { ini
   }
 
   return (
-    <main dir={rtl ? "rtl" : "ltr"} className={rtl ? "store rtl" : "store"}>
+    <main dir={rtl ? "rtl" : "ltr"} className={rtl ? "store rtl" : "store"} onPointerDown={triggerFragranceSpray}>
+      <div className="water-atmosphere" aria-hidden="true" />
+      <div className="fragrance-spray-layer" aria-hidden="true">{sprayBursts.map(burst => <span className="fragrance-spray" key={burst.id} style={{ left: burst.x, top: burst.y }}><i /><i /><i /><i /><i /><i /><i /><i /><i /></span>)}</div>
       <div className="announcement">{t.announcement}</div>
       <header className="header">
         <button className="icon-button mobile-menu" aria-label={t.menu} onClick={() => setMenuOpen(!menuOpen)}>{menuOpen ? <X /> : <Menu />}</button>
