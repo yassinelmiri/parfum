@@ -109,6 +109,8 @@ export default function Storefront({ initialLocale, catalogOnly = false }: { ini
   const [fragranceChoice, setFragranceChoice] = useState<"woody" | "floral" | "fresh" | "oriental">("woody");
   const [fragranceMood, setFragranceMood] = useState<"daily" | "evening">("daily");
   const [showFragranceResult, setShowFragranceResult] = useState(false);
+  const [fragranceOpen, setFragranceOpen] = useState(false);
+  const [fragranceStep, setFragranceStep] = useState(0);
   const [sprayBursts, setSprayBursts] = useState<Array<{ id: number; x: number; y: number }>>([]);
   const pageSize = 8;
   useEffect(() => { fetch("/api/products").then(r => r.ok ? r.json() : Promise.reject()).then(d => { if (d.products?.length) setDbProducts(d.products.map((p: any) => ({ id: Number(p.id), name: p.name, subtitle: p.subtitle || "", category: p.category, image: p.image || categoryImages.unisex, descriptionAr: p.description || productStory(p.name)?.descriptionAr || "", descriptionFr: p.description || productStory(p.name)?.descriptionFr || "", notesAr: productStory(p.name)?.notesAr || "", notesFr: productStory(p.name)?.notesFr || "", price: 40, prices: { 20: 24, 30: 40, 50: 49 }, variantIds: Object.fromEntries(p.variants.map((v: any) => [Number(v.size_ml), Number(v.id)])) }))); }).catch(() => {}); }, []);
@@ -257,19 +259,48 @@ export default function Storefront({ initialLocale, catalogOnly = false }: { ini
       </section>}
 
       {!catalogOnly && <section className="fragrance-finder section-wrap" id="fragrance-finder">
-        <div className="finder-intro"><span className="kicker">RIHETI — FRAGRANCE FINDER</span><h2>{rtl ? "اكتشف العطر اللي كيشبه ليك" : "Trouvez le parfum qui vous ressemble"}</h2><p>{rtl ? "جاوب على أسئلة بسيطة وخلي Riheti تقترح عليك عطرك." : "Quelques réponses suffisent pour découvrir votre prochaine signature."}</p></div>
-        <div className="finder-panel">
-          <div className="finder-step"><span>01</span><div><b>{rtl ? "شنو نوع الرائحة اللي كتعجبك؟" : "Quel univers olfactif préférez-vous ?"}</b><div className="finder-options">
-            {([{key:"woody",ar:"خشبية ودافئة",fr:"Boisé & chaleureux"},{key:"floral",ar:"زهرية وناعمة",fr:"Floral & délicat"},{key:"fresh",ar:"منعشة ونظيفة",fr:"Frais & propre"},{key:"oriental",ar:"شرقية وغنية",fr:"Oriental & intense"}] as const).map(option=><button type="button" key={option.key} className={fragranceChoice===option.key?"finder-option selected":"finder-option"} onClick={()=>{setFragranceChoice(option.key);setShowFragranceResult(false);}}>{rtl?option.ar:option.fr}</button>)}
-          </div></div></div>
-          <div className="finder-step"><span>02</span><div><b>{rtl ? "فين غادي تستعمل العطر غالباً؟" : "Quand porterez-vous votre parfum ?"}</b><div className="finder-options">
-            <button type="button" className={fragranceMood==="daily"?"finder-option selected":"finder-option"} onClick={()=>{setFragranceMood("daily");setShowFragranceResult(false);}}>{rtl?"كل يوم":"Au quotidien"}</button>
-            <button type="button" className={fragranceMood==="evening"?"finder-option selected":"finder-option"} onClick={()=>{setFragranceMood("evening");setShowFragranceResult(false);}}>{rtl?"السهرات والمناسبات":"Soirées & occasions"}</button>
-          </div></div></div>
-          <button className="primary-button finder-submit" type="button" onClick={()=>setShowFragranceResult(true)}><Sparkles size={17}/>{rtl?"اكتشف عطري":"Trouver mon parfum"}</button>
-          {showFragranceResult && <div className="finder-result" aria-live="polite"><span className="kicker">{rtl?"اقتراح Riheti لك":"VOTRE SÉLECTION RIHETI"}</span><div className="finder-result-products">{(fragranceChoice==="woody"?[products[0],products[4]]:fragranceChoice==="floral"?[products[1],products[5]]:fragranceChoice==="fresh"?[products[3],products[7]]:[products[2],products[6]]).map(product=><button type="button" className="finder-product" key={product.id} onClick={()=>{setSelected(product);setSize(30);setQuantity(1);}}><img src={product.image} alt={product.name}/><span><b>{product.name}</b><small>{product.subtitle}</small><strong>{rtl?"ابتداءً من 24 درهم":"À partir de 24 DH"}</strong></span><ArrowLeft size={17}/></button>)}</div></div>}
+        <div className="finder-intro">
+          <span className="kicker">RIHETI — FRAGRANCE FINDER</span>
+          <h2>{rtl ? "اكتشف العطر اللي كيشبه ليك" : "Trouvez le parfum qui vous ressemble"}</h2>
+          <p>{rtl ? "جاوب على جوج أسئلة قصيرة واكتشف العطر الأقرب لذوقك." : "Répondez à deux petites questions et découvrez le parfum fait pour vous."}</p>
+          <button className="primary-button finder-start" type="button" onClick={() => { setFragranceStep(0); setShowFragranceResult(false); setFragranceOpen(true); }}>
+            <Sparkles size={17}/>{rtl ? "ابدأ الاكتشاف" : "Commencer"}
+            {rtl ? <ArrowLeft size={17}/> : <ArrowRight size={17}/>}
+          </button>
+        </div>
+        <div className="finder-visual" aria-hidden="true">
+          <div className="finder-visual-glow"></div>
+          <img src="https://images.unsplash.com/photo-1594035910387-fea47794261f?auto=format&fit=crop&w=900&q=88" alt="" />
+          <span>RIHETI</span>
         </div>
       </section>}
+      {!catalogOnly && fragranceOpen && <div className="finder-modal-backdrop" role="presentation" onMouseDown={e => { if (e.target === e.currentTarget) setFragranceOpen(false); }}>
+        <section className="finder-modal" role="dialog" aria-modal="true" aria-labelledby="finder-modal-title">
+          <button className="finder-modal-close" type="button" aria-label={rtl ? "إغلاق" : "Fermer"} onClick={() => setFragranceOpen(false)}><X size={20}/></button>
+          <div className="finder-modal-head"><span className="kicker">RIHETI — FRAGRANCE FINDER</span><div className="finder-progress"><i style={{width: fragranceStep === 0 ? "33.33%" : fragranceStep === 1 ? "66.66%" : "100%"}} /></div><small>{fragranceStep === 2 ? (rtl ? "النتيجة" : "Résultat") : (rtl ? `السؤال ${fragranceStep + 1} من 2` : `Question ${fragranceStep + 1} sur 2`)}</small></div>
+          {fragranceStep === 0 && <div className="finder-modal-content">
+            <span className="finder-question-number">01</span><h2 id="finder-modal-title">{rtl ? "شنو نوع الرائحة اللي كتعجبك؟" : "Quel univers olfactif préférez-vous ?"}</h2><p>{rtl ? "اختار العائلة العطرية الأقرب لذوقك." : "Choisissez la famille olfactive qui vous attire."}</p>
+            <div className="finder-modal-options">
+              {([{key:"woody",ar:"خشبية ودافئة",fr:"Boisé & chaleureux"},{key:"floral",ar:"زهرية وناعمة",fr:"Floral & délicat"},{key:"fresh",ar:"منعشة ونظيفة",fr:"Frais & propre"},{key:"oriental",ar:"شرقية وغنية",fr:"Oriental & intense"}] as const).map(option=><button type="button" key={option.key} className={fragranceChoice===option.key?"finder-modal-option selected":"finder-modal-option"} onClick={()=>setFragranceChoice(option.key)}>{rtl?option.ar:option.fr}<span>{fragranceChoice===option.key ? "✓" : "+"}</span></button>)}
+            </div>
+          </div>}
+          {fragranceStep === 1 && <div className="finder-modal-content">
+            <span className="finder-question-number">02</span><h2 id="finder-modal-title">{rtl ? "فين غادي تستعمل العطر غالباً؟" : "À quelle occasion porterez-vous ce parfum ?"}</h2><p>{rtl ? "حدد الأجواء اللي باغي العطر يرافقك فيها." : "Choisissez le moment où vous le porterez le plus."}</p>
+            <div className="finder-modal-options">
+              <button type="button" className={fragranceMood==="daily"?"finder-modal-option selected":"finder-modal-option"} onClick={()=>setFragranceMood("daily")}>{rtl?"كل يوم":"Au quotidien"}<span>{fragranceMood==="daily"?"✓":"+"}</span></button>
+              <button type="button" className={fragranceMood==="evening"?"finder-modal-option selected":"finder-modal-option"} onClick={()=>setFragranceMood("evening")}>{rtl?"السهرات والمناسبات":"Soirées & occasions"}<span>{fragranceMood==="evening"?"✓":"+"}</span></button>
+            </div>
+          </div>}
+          {fragranceStep === 2 && <div className="finder-modal-content finder-modal-result">
+            <span className="finder-question-number"><Sparkles size={20}/></span><h2 id="finder-modal-title">{rtl ? "لقينا ليك العطر المناسب!" : "Voici votre sélection Riheti !"}</h2><p>{rtl ? "اقتراحات مختارة حسب ذوقك والمناسبة اللي اخترتي." : "Deux suggestions selon vos préférences et l’occasion choisie."}</p>
+            <div className="finder-result-products">{(fragranceChoice==="woody"?[products[0],products[4]]:fragranceChoice==="floral"?[products[1],products[5]]:fragranceChoice==="fresh"?[products[3],products[7]]:[products[2],products[6]]).map(product=><button type="button" className="finder-product" key={product.id} onClick={()=>{setSelected(product);setSize(30);setQuantity(1);setFragranceOpen(false);}}><img src={product.image} alt={product.name}/><span><b>{product.name}</b><small>{product.subtitle}</small><strong>{rtl?"ابتداءً من 24 درهم":"À partir de 24 DH"}</strong></span><ArrowLeft size={17}/></button>)}</div>
+          </div>}
+          <div className="finder-modal-actions">
+            {fragranceStep > 0 && <button type="button" className="finder-back" onClick={()=>setFragranceStep(step=>step-1)}>{rtl ? "السابق" : "Précédent"}</button>}
+            {fragranceStep < 2 ? <button type="button" className="primary-button finder-next" onClick={()=>setFragranceStep(step=>step+1)}>{rtl ? "التالي" : "Suivant"}<ArrowRight size={17}/></button> : <button type="button" className="primary-button finder-next" onClick={()=>setFragranceOpen(false)}>{rtl ? "إنهاء" : "Terminer"}<Check size={17}/></button>}
+          </div>
+        </section>
+      </div>}
       {!catalogOnly && <section className="home-rails section-wrap">
         <div className="section-heading"><div><span className="kicker">02 — RIHETI FAVORITES</span><h2>{rtl ? "الأكثر مبيعاً" : "Les plus vendus"}</h2><p>{rtl ? "اختيارات يفضلها عشاق Riheti." : "Les parfums les plus commandés."}</p></div></div>
         <div className="infinite-window product-rail-window"><div className="infinite-track product-rail-track"><div className="marquee-group product-rail-group">{carouselProducts(bestSellers, "sales")}</div></div></div>
