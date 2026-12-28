@@ -162,15 +162,6 @@ export default function Storefront({ initialLocale, catalogOnly = false }: { ini
     window.setTimeout(() => setSprayBursts(current => current.filter(item => item.id !== id)), 850);
   }
 
-  function moveWaterWithPointer(event: PointerEvent<HTMLElement>) {
-    const x = (event.clientX / Math.max(window.innerWidth, 1) - 0.5) * 2;
-    const y = (event.clientY / Math.max(window.innerHeight, 1) - 0.5) * 2;
-    event.currentTarget.style.setProperty("--water-x", `${(-x * 13).toFixed(2)}px`);
-    event.currentTarget.style.setProperty("--water-y", `${(-y * 10).toFixed(2)}px`);
-    event.currentTarget.style.setProperty("--water-light-x", `${(x * 19).toFixed(2)}px`);
-    event.currentTarget.style.setProperty("--water-light-y", `${(y * 14).toFixed(2)}px`);
-  }
-
   function chooseCategory(key: Category) {
     setMenuOpen(false);
     if (!catalogOnly) {
@@ -209,8 +200,7 @@ export default function Storefront({ initialLocale, catalogOnly = false }: { ini
   }
 
   return (
-    <main dir={rtl ? "rtl" : "ltr"} className={rtl ? "store rtl" : "store"} onPointerDown={triggerFragranceSpray} onPointerMove={moveWaterWithPointer}>
-      <div className="water-atmosphere" aria-hidden="true"><svg className="water-filter-defs" aria-hidden="true"><filter id="riheti-liquid-distortion"><feTurbulence type="fractalNoise" baseFrequency="0.012 0.025" numOctaves="3" seed="8" result="noise" /><feDisplacementMap in="SourceGraphic" in2="noise" scale="28" xChannelSelector="R" yChannelSelector="G" /></filter></svg><div className="water-atmosphere__surface" /><div className="water-atmosphere__light" /></div>
+    <main dir={rtl ? "rtl" : "ltr"} className={rtl ? "store rtl" : "store"} onPointerDown={triggerFragranceSpray}>
       <div className="fragrance-spray-layer" aria-hidden="true">{sprayBursts.map(burst => <span className="fragrance-spray" key={burst.id} style={{ left: burst.x, top: burst.y }}><i /><i /><i /><i /><i /><i /><i /><i /><i /><i /><i /><i /></span>)}</div>
       <div className="announcement">{t.announcement}</div>
       <header className="header">
