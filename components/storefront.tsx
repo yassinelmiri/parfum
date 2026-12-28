@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import { ArrowLeft, ArrowRight, Check, Home, LayoutGrid, Menu, MessageCircle, Minus, Plus, ShoppingBag, Sparkles, X } from "lucide-react";
+import { ArrowLeft, ArrowRight, Check, Home, LayoutGrid, Menu, MessageCircle, Minus, Plus, ShoppingBag, Sparkles, Gift, X } from "lucide-react";
 
 type Locale = "ar" | "fr";
 type Category = "all" | "men" | "women" | "oriental" | "unisex";
@@ -96,8 +96,10 @@ export default function Storefront({ initialLocale }: { initialLocale: Locale })
   const [customerAddress, setCustomerAddress] = useState("");
   const [dbProducts, setDbProducts] = useState<Product[] | null>(null);
   const [heroIndex, setHeroIndex] = useState(0);
+  const [promoOpen, setPromoOpen] = useState(false);
   useEffect(() => { fetch("/api/products").then(r => r.ok ? r.json() : Promise.reject()).then(d => { if (d.products?.length) setDbProducts(d.products.map((p: any) => ({ id: Number(p.id), name: p.name, subtitle: p.subtitle || "", category: p.category, image: p.image || categoryImages.unisex, descriptionAr: p.description || productStory(p.name)?.descriptionAr || "", descriptionFr: p.description || productStory(p.name)?.descriptionFr || "", notesAr: productStory(p.name)?.notesAr || "", notesFr: productStory(p.name)?.notesFr || "", price: 40, prices: { 20: 24, 30: 40, 50: 49 }, variantIds: Object.fromEntries(p.variants.map((v: any) => [Number(v.size_ml), Number(v.id)])) }))); }).catch(() => {}); }, []);
   useEffect(() => { const timer = window.setInterval(() => setHeroIndex(i => (i + 1) % 3), 6500); return () => window.clearInterval(timer); }, []);
+  useEffect(() => { if (window.localStorage.getItem("riheti-welcome-promo-seen") === "1") return; const timer = window.setTimeout(() => { setPromoOpen(true); window.localStorage.setItem("riheti-welcome-promo-seen", "1"); }, 900); return () => window.clearTimeout(timer); }, []);
   const t = copy[locale];
   const heroSlides = [
     { product: products[0], title: locale === "ar" ? "فخامة العود\nبصمة لا تُنسى" : "L’intensité du oud", subtitle: locale === "ar" ? "دفء العود والعنبر… حضور يسبقك ويبقى بعدك." : "La chaleur du oud et de l’ambre. Une présence qui marque les esprits.", note: locale === "ar" ? "عود دافئ · عنبر · أخشاب" : "Oud chaleureux · Ambre · Bois" },
@@ -226,6 +228,17 @@ export default function Storefront({ initialLocale }: { initialLocale: Locale })
         <div className="footer-main"><div className="footer-brand"><a className="brand brand-light" href="#"><span className="brand-mark">R.</span><span>Riheti<small>MAISON DE PARFUM</small></span></a><p>{t.footer}</p></div><div><h4>{t.categories}</h4>{categoryKeys.map(key => <button className="footer-link" key={key} onClick={() => chooseCategory(key)}>{categoryTitle(key)}</button>)}</div><div><h4>{t.contact}</h4><a className="footer-link" href="https://wa.me/212664838263" target="_blank" rel="noreferrer">WhatsApp · 0664838263</a><span className="footer-link">Maroc</span></div></div>
         <div className="footer-bottom"><span>© {new Date().getFullYear()} Riheti — MAISON DE PARFUM</span><span>CRAFTED WITH ELEGANCE</span></div>
       </footer>
+
+      {promoOpen && <div className="modal-backdrop promo-backdrop" onClick={() => setPromoOpen(false)}><section className="promo-modal" role="dialog" aria-modal="true" aria-labelledby="promo-title" onClick={e => e.stopPropagation()}>
+        <button className="promo-close" onClick={() => setPromoOpen(false)} aria-label={rtl ? "إغلاق" : "Fermer"}><X size={20} /></button>
+        <div className="promo-gift"><Gift size={32} strokeWidth={1.5} /></div>
+        <span className="kicker">RIHETI — OFFRE DE BIENVENUE</span>
+        <h2 id="promo-title">{rtl ? "هدية خاصة بك!" : "Une surprise vous attend !"}</h2>
+        <p className="promo-lead">{rtl ? "اشترِ 3 عطور واحصل على العطر الرابع مجاناً" : "Achetez 3 parfums et recevez le 4ème gratuitement"}</p>
+        <p className="promo-caption">{rtl ? "اكتشف مجموعتنا واختر عطورك المفضلة." : "Découvrez notre collection et choisissez vos parfums préférés."}</p>
+        <button className="primary-button promo-cta" onClick={() => { setPromoOpen(false); document.getElementById("collection")?.scrollIntoView({ behavior: "smooth" }); }}>{rtl ? "اكتشف العطور" : "Découvrir les parfums"} {rtl ? <ArrowLeft size={17} /> : <ArrowRight size={17} />}</button>
+        <button className="promo-dismiss" onClick={() => setPromoOpen(false)}>{rtl ? "ربما لاحقاً" : "Peut-être plus tard"}</button>
+      </section></div>}
 
       {selected && <div className="modal-backdrop" onClick={() => setSelected(null)}><section className="order-modal" role="dialog" aria-modal="true" aria-label={t.select} onClick={e => e.stopPropagation()}>
         <button className="modal-close" onClick={() => setSelected(null)} aria-label={t.close}><X /></button>
