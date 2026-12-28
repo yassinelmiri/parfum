@@ -451,3 +451,27 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid var(-
     font-size: 10px;
   }
 }
+
+
+/* Keep WhatsApp confirmation after the delivery address and order total */
+@media (max-width: 640px) {
+  .order-modal .modal-details {
+    display: flex;
+    flex-direction: column;
+    overflow: visible;
+  }
+  .order-modal .whatsapp-button {
+    position: static;
+    inset: auto;
+    order: 0;
+    flex: 0 0 auto;
+    margin: 12px 0 0;
+    box-shadow: none;
+    transform: none;
+  }
+  .order-modal .order-note {
+    position: static;
+    order: 0;
+    margin-top: 10px;
+  }
+}
