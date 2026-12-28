@@ -98,6 +98,7 @@ export default function Storefront({ initialLocale }: { initialLocale: Locale })
   const [customerPhone, setCustomerPhone] = useState("");
   const [customerAddress, setCustomerAddress] = useState("");
   const [dbProducts, setDbProducts] = useState<Product[] | null>(null);
+  const [productMetrics, setProductMetrics] = useState<Record<number, { rating: number; reviewCount: number; soldCount: number }>>({});
   const [heroIndex, setHeroIndex] = useState(0);
   const [promoOpen, setPromoOpen] = useState(false);
   const [searchTerm, setSearchTerm] = useState("");
@@ -129,11 +130,11 @@ export default function Storefront({ initialLocale }: { initialLocale: Locale })
     if (sortBy === "rating") list.sort((a,b) => (b.rating || 0) - (a.rating || 0));
     if (sortBy === "popular") list.sort((a,b) => (b.soldCount || 0) - (a.soldCount || 0));
     return list;
-  }, [category, catalog, searchTerm, priceFilter, sortBy]);
+  }, [category, catalog, searchTerm, priceFilter, sortBy, productMetrics]);
   const pageCount = Math.max(1, Math.ceil(visibleProducts.length / pageSize));
   const pagedProducts = visibleProducts.slice((page - 1) * pageSize, page * pageSize);
-  const bestSellers = [...catalog].filter(p => (p.soldCount || 0) > 0).sort((a,b) => (b.soldCount || 0) - (a.soldCount || 0)).slice(0,6);
-  const bestRated = [...catalog].filter(p => (p.reviewCount || 0) > 0).sort((a,b) => (b.rating || 0) - (a.rating || 0)).slice(0,6);
+  const bestSellers = [...catalog].filter(p => (productMetrics[p.id]?.soldCount || 0) > 0).sort((a,b) => (productMetrics[b.id]?.soldCount || 0) - (productMetrics[a.id]?.soldCount || 0)).slice(0,6);
+  const bestRated = [...catalog].filter(p => (productMetrics[p.id]?.reviewCount || 0) > 0).sort((a,b) => (productMetrics[b.id]?.rating || 0) - (productMetrics[a.id]?.rating || 0)).slice(0,6);
   const carouselProducts = (items: Product[]) => items.length ? [...items, ...items].map((product, i) => <button className="mini-product" key={product.id + "-" + i} onClick={() => { setSelected(product); setSize(30); setQuantity(1); }}><img src={product.image} alt={product.name} loading="lazy" /><span><b>{product.name}</b><small>{product.subtitle}</small><strong>À partir de 24 DH</strong></span></button>) : <p className="empty-carousel">{rtl ? "ستظهر المنتجات هنا بعد توفر بيانات الطلبات والتقييمات." : "Les produits apparaîtront ici dès que les ventes et avis seront disponibles."}</p>;
   const categoryTitle = (key: Category) => key === "all" ? t.all : t[key];
 
