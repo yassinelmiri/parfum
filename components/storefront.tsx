@@ -181,7 +181,7 @@ export default function Storefront({ initialLocale }: { initialLocale: Locale })
               {product.badge && <span className="product-badge">{product.badge}</span>}
               <span className="quick-add"><Plus size={18} /></span>
             </button>
-            <div className="product-info"><div><h3>{product.name}</h3><p>{product.subtitle}</p></div><strong>{product.prices?.[30] ?? 40} {t.currency}<small> / 30ml</small></strong></div>
+            <div className="product-info"><div><h3>{product.name}</h3><p>{product.subtitle}</p></div></div><div className="product-prices"><span>20ml <b>24 DH</b></span><span>30ml <b>40 DH</b></span><span>50ml <b>49 DH</b></span></div>
             <button className="product-order" onClick={() => { setSelected(product); setSize(30); setQuantity(1); }}>{t.add} {rtl ? <ArrowLeft size={15} /> : <ArrowRight size={15} />}</button>
           </article>)}
         </div>
