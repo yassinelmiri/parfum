@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import { ArrowLeft, ArrowRight, Check, Home, LayoutGrid, Menu, MessageCircle, Minus, Plus, ShoppingBag, Sparkles, Gift, X } from "lucide-react";
+import { ArrowLeft, ArrowRight, Check, Home, LayoutGrid, Menu, MessageCircle, Minus, Plus, ShoppingBag, Sparkles, Gift, X, Search, SlidersHorizontal } from "lucide-react";
 
 type Locale = "ar" | "fr";
 type Category = "all" | "men" | "women" | "oriental" | "unisex";
@@ -20,6 +20,9 @@ type Product = {
   notesAr?: string;
   notesFr?: string;
   badge?: string;
+  rating?: number;
+  reviewCount?: number;
+  soldCount?: number;
 };
 
 const products: Product[] = [
@@ -95,9 +98,16 @@ export default function Storefront({ initialLocale }: { initialLocale: Locale })
   const [customerPhone, setCustomerPhone] = useState("");
   const [customerAddress, setCustomerAddress] = useState("");
   const [dbProducts, setDbProducts] = useState<Product[] | null>(null);
+  const [productMetrics, setProductMetrics] = useState<Record<number, { rating: number; reviewCount: number; soldCount: number }>>({});
   const [heroIndex, setHeroIndex] = useState(0);
   const [promoOpen, setPromoOpen] = useState(false);
+  const [searchTerm, setSearchTerm] = useState("");
+  const [priceFilter, setPriceFilter] = useState("all");
+  const [sortBy, setSortBy] = useState("featured");
+  const [page, setPage] = useState(1);
+  const pageSize = 8;
   useEffect(() => { fetch("/api/products").then(r => r.ok ? r.json() : Promise.reject()).then(d => { if (d.products?.length) setDbProducts(d.products.map((p: any) => ({ id: Number(p.id), name: p.name, subtitle: p.subtitle || "", category: p.category, image: p.image || categoryImages.unisex, descriptionAr: p.description || productStory(p.name)?.descriptionAr || "", descriptionFr: p.description || productStory(p.name)?.descriptionFr || "", notesAr: productStory(p.name)?.notesAr || "", notesFr: productStory(p.name)?.notesFr || "", price: 40, prices: { 20: 24, 30: 40, 50: 49 }, variantIds: Object.fromEntries(p.variants.map((v: any) => [Number(v.size_ml), Number(v.id)])) }))); }).catch(() => {}); }, []);
+  useEffect(() => { fetch("/api/products/metrics").then(r => r.ok ? r.json() : Promise.reject()).then(d => { const next: Record<number, { rating: number; reviewCount: number; soldCount: number }> = {}; for (const m of d.metrics || []) next[Number(m.product_id)] = { rating: Number(m.rating || 0), reviewCount: Number(m.review_count || 0), soldCount: Number(m.sold_count || 0) }; setProductMetrics(next); }).catch(() => {}); }, []);
   useEffect(() => { const timer = window.setInterval(() => setHeroIndex(i => (i + 1) % 3), 6500); return () => window.clearInterval(timer); }, []);
   useEffect(() => { if (window.localStorage.getItem("riheti-welcome-promo-seen") === "1") return; const timer = window.setTimeout(() => { setPromoOpen(true); window.localStorage.setItem("riheti-welcome-promo-seen", "1"); }, 900); return () => window.clearTimeout(timer); }, []);
   const t = copy[locale];
@@ -109,11 +119,29 @@ export default function Storefront({ initialLocale }: { initialLocale: Locale })
   const activeHero = heroSlides[heroIndex];
   const rtl = locale === "ar";
   const catalog = dbProducts || products;
-  const visibleProducts = useMemo(() => category === "all" ? catalog : catalog.filter(p => p.category === category), [category, catalog]);
+  const visibleProducts = useMemo(() => {
+    let list = category === "all" ? [...catalog] : catalog.filter(p => p.category === category);
+    const q = searchTerm.trim().toLocaleLowerCase();
+    if (q) list = list.filter(p => [p.name, p.subtitle, p.descriptionAr, p.descriptionFr].some(v => (v || "").toLocaleLowerCase().includes(q)));
+    if (priceFilter === "under30") list = list.filter(p => (p.prices?.[20] ?? 24) < 30);
+    if (priceFilter === "30to40") list = list.filter(p => (p.prices?.[30] ?? 40) <= 40);
+    if (priceFilter === "over40") list = list.filter(p => (p.prices?.[50] ?? 49) > 40);
+    if (sortBy === "price-asc") list.sort((a,b) => (a.prices?.[20] ?? 24) - (b.prices?.[20] ?? 24));
+    if (sortBy === "price-desc") list.sort((a,b) => (b.prices?.[50] ?? 49) - (a.prices?.[50] ?? 49));
+    if (sortBy === "rating") list.sort((a,b) => (productMetrics[b.id]?.rating || 0) - (productMetrics[a.id]?.rating || 0));
+    if (sortBy === "popular") list.sort((a,b) => (productMetrics[b.id]?.soldCount || 0) - (productMetrics[a.id]?.soldCount || 0));
+    return list;
+  }, [category, catalog, searchTerm, priceFilter, sortBy, productMetrics]);
+  const pageCount = Math.max(1, Math.ceil(visibleProducts.length / pageSize));
+  const pagedProducts = visibleProducts.slice((page - 1) * pageSize, page * pageSize);
+  const bestSellers = [...catalog].filter(p => (productMetrics[p.id]?.soldCount || 0) > 0).sort((a,b) => (productMetrics[b.id]?.soldCount || 0) - (productMetrics[a.id]?.soldCount || 0)).slice(0,6);
+  const bestRated = [...catalog].filter(p => (productMetrics[p.id]?.reviewCount || 0) > 0).sort((a,b) => (productMetrics[b.id]?.rating || 0) - (productMetrics[a.id]?.rating || 0)).slice(0,6);
+  const carouselProducts = (items: Product[]) => items.length ? [...items, ...items].map((product, i) => <button className="mini-product" key={product.id + "-" + i} onClick={() => { setSelected(product); setSize(30); setQuantity(1); }}><img src={product.image} alt={product.name} loading="lazy" /><span><b>{product.name}</b><small>{product.subtitle}</small><strong>À partir de 24 DH</strong></span></button>) : <p className="empty-carousel">{rtl ? "ستظهر المنتجات هنا بعد توفر بيانات الطلبات والتقييمات." : "Les produits apparaîtront ici dès que les ventes et avis seront disponibles."}</p>;
   const categoryTitle = (key: Category) => key === "all" ? t.all : t[key];
 
   function chooseCategory(key: Category) {
     setCategory(key);
+    setPage(1);
     setMenuOpen(false);
     document.getElementById("collection")?.scrollIntoView({ behavior: "smooth" });
   }
@@ -189,21 +217,32 @@ export default function Storefront({ initialLocale }: { initialLocale: Locale })
 
       <section className="category-section section-wrap">
         <div className="section-heading"><div><span className="kicker">01 — COLLECTIONS</span><h2>{t.collection}</h2><p>{t.collectionText}</p></div><button className="text-link" onClick={() => chooseCategory("all")}>{t.all} {rtl ? <ArrowLeft size={16} /> : <ArrowRight size={16} />}</button></div>
-        <div className="category-grid">
-          {categoryKeys.map((key, i) => <button className="category-card" key={key} onClick={() => chooseCategory(key)}>
+        <div className="infinite-window category-window"><div className="category-grid infinite-category-track">
+          {[...categoryKeys, ...categoryKeys].map((key, i) => <button className="category-card" key={key + "-" + i} onClick={() => chooseCategory(key)}>
             <img src={categoryImages[key]} alt={categoryTitle(key)} loading="lazy" onError={e => { e.currentTarget.onerror = null; e.currentTarget.src = "https://images.unsplash.com/photo-1594035910387-fea47794261f?auto=format&fit=crop&w=1000&q=85"; }} />
             <span className="category-number">0{i + 1}</span><span className="category-label">{categoryTitle(key)} <ArrowLeft size={17} /></span>
           </button>)}
-        </div>
+        </div></div>
       </section>
 
+      <section className="home-rails section-wrap">
+        <div className="section-heading"><div><span className="kicker">02 — RIHETI FAVORITES</span><h2>{rtl ? "الأكثر مبيعاً" : "Les plus vendus"}</h2><p>{rtl ? "اختيارات يفضلها عشاق Riheti." : "Les parfums les plus commandés."}</p></div></div>
+        <div className="infinite-window"><div className="infinite-track">{carouselProducts(bestSellers)}</div></div>
+        <div className="section-heading rated-heading"><div><span className="kicker">03 — LES MIEUX NOTÉS</span><h2>{rtl ? "الأعلى تقييماً" : "Les mieux notés"}</h2><p>{rtl ? "حسب تقييمات الزبناء المنشورة." : "Selon les avis clients publiés."}</p></div></div>
+        <div className="infinite-window"><div className="infinite-track reverse-track">{carouselProducts(bestRated)}</div></div>
+      </section>
       <section id="collection" className="products-section section-wrap">
-        <div className="section-heading"><div><span className="kicker">02 — LA SÉLECTION RIHETI</span><h2>{t.featured}</h2><p>{t.featuredText}</p></div></div>
+        <div className="section-heading"><div><span className="kicker">04 — LA COLLECTION COMPLÈTE</span><h2>{rtl ? "جميع العطور" : "Tous les parfums"}</h2><p>{rtl ? "اكتشف المجموعة كاملة واختر عطرك المفضل." : "Toute la collection Riheti, réunie au même endroit."}</p></div></div>
+        <div className="catalog-tools">
+          <label className="catalog-search"><Search size={18}/><input value={searchTerm} onChange={e => {setSearchTerm(e.target.value);setPage(1);}} placeholder={rtl ? "ابحث عن عطر..." : "Rechercher un parfum..."} /></label>
+          <label className="catalog-select"><SlidersHorizontal size={16}/><select value={priceFilter} onChange={e => {setPriceFilter(e.target.value);setPage(1);}}><option value="all">{rtl ? "كل الأسعار" : "Tous les prix"}</option><option value="under30">{rtl ? "أقل من 30 درهم" : "Moins de 30 DH"}</option><option value="30to40">30–40 DH</option><option value="over40">{rtl ? "أكثر من 40 درهم" : "Plus de 40 DH"}</option></select></label>
+          <label className="catalog-select"><select value={sortBy} onChange={e => {setSortBy(e.target.value);setPage(1);}}><option value="featured">{rtl ? "ترتيب مقترح" : "Tri recommandé"}</option><option value="popular">{rtl ? "الأكثر مبيعاً" : "Meilleures ventes"}</option><option value="rating">{rtl ? "الأعلى تقييماً" : "Meilleures notes"}</option><option value="price-asc">{rtl ? "الثمن: من الأقل" : "Prix croissant"}</option><option value="price-desc">{rtl ? "الثمن: من الأعلى" : "Prix décroissant"}</option></select></label>
+        </div>
         <div className="filter-row">
-          {(["all", ...categoryKeys] as Category[]).map(key => <button key={key} onClick={() => setCategory(key)} className={category === key ? "filter active" : "filter"}>{categoryTitle(key)}</button>)}
+          {(["all", ...categoryKeys] as Category[]).map(key => <button key={key} onClick={() => {setCategory(key);setPage(1);}} className={category === key ? "filter active" : "filter"}>{categoryTitle(key)}</button>)}
         </div>
         <div className="product-grid">
-          {visibleProducts.map((product, i) => <article className="product-card" key={product.id}>
+          {pagedProducts.map((product, i) => <article className="product-card" key={product.id}>
             <button className="product-photo" onClick={() => { setSelected(product); setSize(30); setQuantity(1); }} aria-label={t.select + " " + product.name}>
               <img src={product.image} alt={product.name} loading={i < 4 ? "eager" : "lazy"} onError={e => { e.currentTarget.onerror = null; e.currentTarget.src = "https://images.unsplash.com/photo-1594035910387-fea47794261f?auto=format&fit=crop&w=900&q=85"; }} />
               {product.badge && <span className="product-badge">{product.badge}</span>}
@@ -212,9 +251,13 @@ export default function Storefront({ initialLocale }: { initialLocale: Locale })
             <div className="product-info"><div><h3>{product.name}</h3><p>{product.subtitle}</p><p className="product-teaser">{rtl ? product.descriptionAr : product.descriptionFr}</p></div></div><div className="product-prices"><span>20ml <b>24 DH</b></span><span>30ml <b>40 DH</b></span><span>50ml <b>49 DH</b></span></div>
             <button className="product-order" onClick={() => { setSelected(product); setSize(30); setQuantity(1); }}>{t.add} {rtl ? <ArrowLeft size={15} /> : <ArrowRight size={15} />}</button>
           </article>)}
+          {!pagedProducts.length && <p className="no-products">{rtl ? "لم يتم العثور على عطور مطابقة." : "Aucun parfum ne correspond à votre recherche."}</p>}
         </div>
+        {pageCount > 1 && <div className="pagination"><button disabled={page===1} onClick={()=>setPage(p=>Math.max(1,p-1))} aria-label="Previous page"><ArrowLeft size={17}/></button><span>{page} / {pageCount}</span><button disabled={page===pageCount} onClick={()=>setPage(p=>Math.min(pageCount,p+1))} aria-label="Next page"><ArrowRight size={17}/></button></div>}
       </section>
-
+      <section className="testimonials section-wrap"><div className="section-heading"><div><span className="kicker">05 — PAROLES DE CLIENTS</span><h2>{rtl ? "تجارب محبي Riheti" : "Ils parlent de Riheti"}</h2><p>{rtl ? "أمثلة توضيحية للتصميم، وليست تقييمات زبناء حقيقية." : "Exemples de présentation — pas encore des avis clients vérifiés."}</p></div></div><div className="testimonial-grid">
+        {[{name:"سلمى — الدار البيضاء",city:"Casablanca",text:"عجبني التغليف والرائحة ديال الورد، والتواصل كان سهل."},{name:"ياسين — الرباط",city:"Rabat",text:"رائحة زوينة وثمن مناسب، تجربة شراء بسيطة."},{name:"مريم — مراكش",city:"Marrakech",text:"عجبني اختيار العطور الشرقية، والتوصيل كان واضح."}].map((review,i)=><article className="testimonial-card" key={review.city}><div className="testimonial-top"><span className="avatar">{["س","ي","م"][i]}</span><div><b>{review.name}</b><small>{review.city}</small></div><span className="sample-tag">{rtl ? "مثال" : "Exemple"}</span></div><div className="stars">★★★★★</div><p>{review.text}</p></article>)}
+      </div></section>
       <section className="quote-section"><span className="kicker">L’ESSENCE DE RIHETI</span><p>« Le parfum est la forme la plus intense du souvenir. »</p><span className="quote-line" /></section>
 
       <a className="whatsapp-float" href="https://wa.me/212664838263" target="_blank" rel="noreferrer" aria-label="Contact Riheti sur WhatsApp"><MessageCircle size={25} /><span>WhatsApp</span></a>
