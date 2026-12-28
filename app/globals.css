@@ -383,3 +383,71 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid var(-
  .finder-next{flex:1}
 }
 @media(prefers-reduced-motion:reduce){.finder-modal-backdrop,.finder-modal,.finder-progress i{animation:none;transition:none}}
+
+
+/* Mobile checkout: keep WhatsApp confirmation clear and reachable */
+@media (max-width: 640px) {
+  .modal-backdrop {
+    display: flex;
+    align-items: flex-start;
+    justify-content: center;
+    padding: max(8px, env(safe-area-inset-top)) 8px max(8px, env(safe-area-inset-bottom));
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+  .order-modal {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    max-width: 430px;
+    max-height: calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 16px);
+    min-height: 0;
+    overflow-x: hidden;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+  .modal-details {
+    display: flex;
+    flex: 0 0 auto;
+    min-width: 0;
+    padding: 20px 16px calc(18px + env(safe-area-inset-bottom));
+  }
+  .whatsapp-button {
+    position: sticky;
+    bottom: 0;
+    z-index: 5;
+    display: flex;
+    flex: 0 0 auto;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    width: 100%;
+    min-height: 58px;
+    margin-top: 10px;
+    padding: 15px 14px;
+    border: 0;
+    border-radius: 8px;
+    background: #168b45;
+    color: #fff;
+    font-size: 14px;
+    font-weight: 700;
+    line-height: 1.5;
+    text-align: center;
+    white-space: normal;
+    box-shadow: 0 -5px 18px rgba(255,255,255,.92), 0 5px 18px rgba(22,139,69,.2);
+    -webkit-tap-highlight-color: transparent;
+  }
+  .whatsapp-button:active {
+    background: #11783b;
+    transform: scale(.99);
+  }
+  .whatsapp-button svg {
+    flex: 0 0 18px;
+  }
+  .order-note {
+    display: block;
+    padding-bottom: 4px;
+    text-align: center;
+    font-size: 10px;
+  }
+}
