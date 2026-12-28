@@ -257,3 +257,12 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid var(-
 @media(prefers-reduced-motion:reduce){.infinite-track{animation:none!important;transform:none!important}}
 
 .infinite-window:hover .infinite-track{animation-play-state:running!important}
+
+
+/* Category carousel: native swipe rail, no duplicated loop or animation reset */
+.category-window{overflow-x:auto;overflow-y:hidden;scrollbar-width:none;overscroll-behavior-inline:contain;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;mask-image:none}
+.category-window::-webkit-scrollbar{display:none}
+.category-window>.category-track{display:block!important;width:100%;max-width:100%;overflow:visible;animation:none!important;transform:none!important;will-change:auto}
+.category-window .marquee-group.category-grid{display:flex!important;flex-wrap:nowrap;width:max-content;min-width:100%;gap:14px;padding:0}
+.category-window .category-card{width:clamp(220px,25vw,320px);min-width:clamp(220px,25vw,320px);flex:0 0 clamp(220px,25vw,320px);scroll-snap-align:start}
+@media(max-width:760px){.category-window .marquee-group.category-grid{gap:12px}.category-window .category-card{width:220px;min-width:220px;flex-basis:220px}}
