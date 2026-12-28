@@ -14,18 +14,19 @@ type Product = {
   image: string;
   price: number;
   variantIds?: Record<number, number>;
+  prices?: Record<number, number>;
   badge?: string;
 };
 
 const products: Product[] = [
-  { id: 1, name: "Oud Royal", subtitle: "Boisé · Ambré · Intense", category: "men", image: "https://images.unsplash.com/photo-1594035910387-fea47794261f?auto=format&fit=crop&w=900&q=88", price: 189, badge: "Best-seller" },
-  { id: 2, name: "Rose Élégance", subtitle: "Floral · Musqué · Doux", category: "women", image: "https://images.unsplash.com/photo-1587017539504-67cf752f08b7?auto=format&fit=crop&w=900&q=88", price: 169, badge: "Coup de cœur" },
-  { id: 3, name: "Ambre Sultan", subtitle: "Oriental · Épicé · Chaleureux", category: "oriental", image: "https://images.unsplash.com/photo-1615634260167-c8cdede054de?auto=format&fit=crop&w=900&q=88", price: 199 },
-  { id: 4, name: "Musk Blanc", subtitle: "Propre · Musqué · Subtil", category: "unisex", image: "https://images.unsplash.com/photo-1592945403244-b3fbafd7f539?auto=format&fit=crop&w=900&q=88", price: 159, badge: "Nouveau" },
-  { id: 5, name: "Bois Noir", subtitle: "Boisé · Fumé · Élégant", category: "men", image: "https://images.unsplash.com/photo-1595425970377-c9703cf48b6d?auto=format&fit=crop&w=900&q=88", price: 179 },
-  { id: 6, name: "Fleur de Nuit", subtitle: "Floral · Vanillé · Sensuel", category: "women", image: "https://images.unsplash.com/photo-1590736969955-71cc94901144?auto=format&fit=crop&w=900&q=88", price: 175 },
-  { id: 7, name: " Oud Mystique", subtitle: "Oud · Safran · Ambre", category: "oriental", image: "https://images.unsplash.com/photo-1595535373192-fc8935bacd89?auto=format&fit=crop&w=900&q=88", price: 219 },
-  { id: 8, name: "Cèdre & Coton", subtitle: "Frais · Boisé · Mixte", category: "unisex", image: "https://images.unsplash.com/photo-1595425970377-c9703cf48b6d?auto=format&fit=crop&w=900&q=88", price: 149 }
+  { id: 1, name: "Oud Royal", subtitle: "Boisé · Ambré · Intense", category: "men", image: "https://images.unsplash.com/photo-1594035910387-fea47794261f?auto=format&fit=crop&w=900&q=88", price: 40, prices: { 20: 24, 30: 40, 50: 49 }, badge: "Best-seller" },
+  { id: 2, name: "Rose Élégance", subtitle: "Floral · Musqué · Doux", category: "women", image: "https://images.unsplash.com/photo-1587017539504-67cf752f08b7?auto=format&fit=crop&w=900&q=88", price: 40, prices: { 20: 24, 30: 40, 50: 49 }, badge: "Coup de cœur" },
+  { id: 3, name: "Ambre Sultan", subtitle: "Oriental · Épicé · Chaleureux", category: "oriental", image: "https://images.unsplash.com/photo-1615634260167-c8cdede054de?auto=format&fit=crop&w=900&q=88", price: 40, prices: { 20: 24, 30: 40, 50: 49 } },
+  { id: 4, name: "Musk Blanc", subtitle: "Propre · Musqué · Subtil", category: "unisex", image: "https://images.unsplash.com/photo-1592945403244-b3fbafd7f539?auto=format&fit=crop&w=900&q=88", price: 40, prices: { 20: 24, 30: 40, 50: 49 }, badge: "Nouveau" },
+  { id: 5, name: "Bois Noir", subtitle: "Boisé · Fumé · Élégant", category: "men", image: "https://images.unsplash.com/photo-1595425970377-c9703cf48b6d?auto=format&fit=crop&w=900&q=88", price: 40, prices: { 20: 24, 30: 40, 50: 49 } },
+  { id: 6, name: "Fleur de Nuit", subtitle: "Floral · Vanillé · Sensuel", category: "women", image: "https://images.unsplash.com/photo-1590736969955-71cc94901144?auto=format&fit=crop&w=900&q=88", price: 40, prices: { 20: 24, 30: 40, 50: 49 } },
+  { id: 7, name: " Oud Mystique", subtitle: "Oud · Safran · Ambre", category: "oriental", image: "https://images.unsplash.com/photo-1595535373192-fc8935bacd89?auto=format&fit=crop&w=900&q=88", price: 40, prices: { 20: 24, 30: 40, 50: 49 } },
+  { id: 8, name: "Cèdre & Coton", subtitle: "Frais · Boisé · Mixte", category: "unisex", image: "https://images.unsplash.com/photo-1595425970377-c9703cf48b6d?auto=format&fit=crop&w=900&q=88", price: 40, prices: { 20: 24, 30: 40, 50: 49 } }
 ];
 
 const copy = {
@@ -88,7 +89,7 @@ export default function Storefront({ initialLocale }: { initialLocale: Locale })
   const [customerPhone, setCustomerPhone] = useState("");
   const [customerAddress, setCustomerAddress] = useState("");
   const [dbProducts, setDbProducts] = useState<Product[] | null>(null);
-  useEffect(() => { fetch("/api/products").then(r => r.ok ? r.json() : Promise.reject()).then(d => { if (d.products?.length) setDbProducts(d.products.map((p: any) => ({ id: Number(p.id), name: p.name, subtitle: p.subtitle || "", category: p.category, image: p.image || categoryImages.unisex, price: Number(p.variants?.find((v: any) => v.size_ml === 30)?.price ?? p.variants?.[0]?.price ?? 0), variantIds: Object.fromEntries(p.variants.map((v: any) => [Number(v.size_ml), Number(v.id)])) }))); }).catch(() => {}); }, []);
+  useEffect(() => { fetch("/api/products").then(r => r.ok ? r.json() : Promise.reject()).then(d => { if (d.products?.length) setDbProducts(d.products.map((p: any) => ({ id: Number(p.id), name: p.name, subtitle: p.subtitle || "", category: p.category, image: p.image || categoryImages.unisex, price: 40, prices: { 20: 24, 30: 40, 50: 49 }, variantIds: Object.fromEntries(p.variants.map((v: any) => [Number(v.size_ml), Number(v.id)])) }))); }).catch(() => {}); }, []);
   const t = copy[locale];
   const rtl = locale === "ar";
   const catalog = dbProducts || products;
@@ -120,7 +121,7 @@ export default function Storefront({ initialLocale }: { initialLocale: Locale })
       `• ${rtl ? "المنتج" : "Produit"}: ${selected.name}`,
       `• ${t.size}: ${size}ml`,
       `• ${t.quantity}: ${quantity}`,
-      `• ${rtl ? "الثمن التقريبي" : "Prix indicatif"}: ${selected.price * (size / 30) * quantity} DH`
+      `• ${rtl ? "الثمن التقريبي" : "Prix indicatif"}: ${(selected.prices?.[size] ?? 40) * quantity} DH`
     ].join("\n");
     window.open(`https://wa.me/212664838263?text=${encodeURIComponent(message)}`, "_blank", "noopener,noreferrer");
     setSelected(null);
@@ -132,7 +133,7 @@ export default function Storefront({ initialLocale }: { initialLocale: Locale })
       <div className="announcement">{t.announcement}</div>
       <header className="header">
         <button className="icon-button mobile-menu" aria-label={t.menu} onClick={() => setMenuOpen(!menuOpen)}>{menuOpen ? <X /> : <Menu />}</button>
-        <a className="brand" href="#" aria-label="NOIR Parfum"><span className="brand-mark">N.</span><span>NOIR<small>MAISON DE PARFUM</small></span></a>
+        <a className="brand" href="#" aria-label="Riheti Parfum"><span className="brand-mark">R.</span><span>Riheti<small>MAISON DE PARFUM</small></span></a>
         <nav className={menuOpen ? "nav nav-open" : "nav"}>
           <button onClick={() => chooseCategory("all")}>{t.nav[0]}</button>
           <button onClick={() => chooseCategory("men")}>{t.nav[1]}</button>
@@ -169,7 +170,7 @@ export default function Storefront({ initialLocale }: { initialLocale: Locale })
       </section>
 
       <section id="collection" className="products-section section-wrap">
-        <div className="section-heading"><div><span className="kicker">02 — LA SÉLECTION NOIR</span><h2>{t.featured}</h2><p>{t.featuredText}</p></div></div>
+        <div className="section-heading"><div><span className="kicker">02 — LA SÉLECTION RIHETI</span><h2>{t.featured}</h2><p>{t.featuredText}</p></div></div>
         <div className="filter-row">
           {(["all", ...categoryKeys] as Category[]).map(key => <button key={key} onClick={() => setCategory(key)} className={category === key ? "filter active" : "filter"}>{categoryTitle(key)}</button>)}
         </div>
@@ -180,29 +181,29 @@ export default function Storefront({ initialLocale }: { initialLocale: Locale })
               {product.badge && <span className="product-badge">{product.badge}</span>}
               <span className="quick-add"><Plus size={18} /></span>
             </button>
-            <div className="product-info"><div><h3>{product.name}</h3><p>{product.subtitle}</p></div><strong>{product.price} {t.currency}<small> / 30ml</small></strong></div>
+            <div className="product-info"><div><h3>{product.name}</h3><p>{product.subtitle}</p></div><strong>{product.prices?.[30] ?? 40} {t.currency}<small> / 30ml</small></strong></div>
             <button className="product-order" onClick={() => { setSelected(product); setSize(30); setQuantity(1); }}>{t.add} {rtl ? <ArrowLeft size={15} /> : <ArrowRight size={15} />}</button>
           </article>)}
         </div>
       </section>
 
-      <section className="quote-section"><span className="kicker">L’ESSENCE DE NOIR</span><p>« Le parfum est la forme la plus intense du souvenir. »</p><span className="quote-line" /></section>
+      <section className="quote-section"><span className="kicker">L’ESSENCE DE RIHETI</span><p>« Le parfum est la forme la plus intense du souvenir. »</p><span className="quote-line" /></section>
 
       <footer className="footer">
-        <div className="footer-main"><div className="footer-brand"><a className="brand brand-light" href="#"><span className="brand-mark">N.</span><span>NOIR<small>MAISON DE PARFUM</small></span></a><p>{t.footer}</p></div><div><h4>{t.categories}</h4>{categoryKeys.map(key => <button className="footer-link" key={key} onClick={() => chooseCategory(key)}>{categoryTitle(key)}</button>)}</div><div><h4>{t.contact}</h4><a className="footer-link" href="https://wa.me/212664838263" target="_blank" rel="noreferrer">WhatsApp · 0664838263</a><span className="footer-link">Maroc</span></div></div>
-        <div className="footer-bottom"><span>© {new Date().getFullYear()} NOIR — MAISON DE PARFUM</span><span>CRAFTED WITH ELEGANCE</span></div>
+        <div className="footer-main"><div className="footer-brand"><a className="brand brand-light" href="#"><span className="brand-mark">N.</span><span>Riheti<small>MAISON DE PARFUM</small></span></a><p>{t.footer}</p></div><div><h4>{t.categories}</h4>{categoryKeys.map(key => <button className="footer-link" key={key} onClick={() => chooseCategory(key)}>{categoryTitle(key)}</button>)}</div><div><h4>{t.contact}</h4><a className="footer-link" href="https://wa.me/212664838263" target="_blank" rel="noreferrer">WhatsApp · 0664838263</a><span className="footer-link">Maroc</span></div></div>
+        <div className="footer-bottom"><span>© {new Date().getFullYear()} Riheti — MAISON DE PARFUM</span><span>CRAFTED WITH ELEGANCE</span></div>
       </footer>
 
       {selected && <div className="modal-backdrop" onClick={() => setSelected(null)}><section className="order-modal" role="dialog" aria-modal="true" aria-label={t.select} onClick={e => e.stopPropagation()}>
         <button className="modal-close" onClick={() => setSelected(null)} aria-label={t.close}><X /></button>
         <div className="modal-image"><img src={selected.image} alt={selected.name} /></div>
-        <div className="modal-details"><span className="kicker">NOIR — EAU DE PARFUM</span><h2>{selected.name}</h2><p>{selected.subtitle}</p>
+        <div className="modal-details"><span className="kicker">RIHETI — EAU DE PARFUM</span><h2>{selected.name}</h2><p>{selected.subtitle}</p>
           <div className="choice-block"><label>{rtl ? "الاسم الكامل" : "Nom complet"}</label><input required value={customerName} onChange={e=>setCustomerName(e.target.value)} className="customer-field" /></div>
           <div className="choice-block"><label>{rtl ? "رقم الهاتف" : "Téléphone"}</label><input required value={customerPhone} onChange={e=>setCustomerPhone(e.target.value)} className="customer-field" /></div>
           <div className="choice-block"><label>{rtl ? "عنوان التوصيل" : "Adresse de livraison"}</label><input value={customerAddress} onChange={e=>setCustomerAddress(e.target.value)} className="customer-field" /></div>
           <div className="choice-block"><label>{t.size}</label><div className="size-options">{[20, 30, 50].map(value => <button key={value} className={size === value ? "size-option selected" : "size-option"} onClick={() => setSize(value)}>{value} {t.ml}</button>)}</div></div>
           <div className="choice-block"><label>{t.quantity}</label><div className="quantity-control"><button onClick={() => setQuantity(Math.max(1, quantity - 1))} aria-label="Minus"><Minus size={16} /></button><span>{quantity}</span><button onClick={() => setQuantity(Math.min(20, quantity + 1))} aria-label="Plus"><Plus size={16} /></button></div></div>
-          <div className="modal-total"><span>{rtl ? "الثمن التقديري" : "Prix estimé"}</span><strong>{Math.round(selected.price * size / 30 * quantity)} DH</strong></div>
+          <div className="modal-total"><span>{rtl ? "الثمن التقديري" : "Prix estimé"}</span><strong>{(selected.prices?.[size] ?? 40) * quantity} DH</strong></div>
           <button className="whatsapp-button" onClick={sendOrder}>{t.order} <ArrowLeft size={18} /></button>
           <small className="order-note">{t.note}</small>
         </div>
