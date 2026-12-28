@@ -15,19 +15,25 @@ type Product = {
   price: number;
   variantIds?: Record<number, number>;
   prices?: Record<number, number>;
+  descriptionAr?: string;
+  descriptionFr?: string;
+  notesAr?: string;
+  notesFr?: string;
   badge?: string;
 };
 
 const products: Product[] = [
-  { id: 1, name: "Oud Royal", subtitle: "Boisé · Ambré · Intense", category: "men", image: "https://images.unsplash.com/photo-1594035910387-fea47794261f?auto=format&fit=crop&w=900&q=88", price: 40, prices: { 20: 24, 30: 40, 50: 49 }, badge: "Best-seller" },
-  { id: 2, name: "Rose Élégance", subtitle: "Floral · Musqué · Doux", category: "women", image: "https://images.unsplash.com/photo-1587017539504-67cf752f08b7?auto=format&fit=crop&w=900&q=88", price: 40, prices: { 20: 24, 30: 40, 50: 49 }, badge: "Coup de cœur" },
-  { id: 3, name: "Ambre Sultan", subtitle: "Oriental · Épicé · Chaleureux", category: "oriental", image: "https://images.unsplash.com/photo-1615634260167-c8cdede054de?auto=format&fit=crop&w=900&q=88", price: 40, prices: { 20: 24, 30: 40, 50: 49 } },
-  { id: 4, name: "Musk Blanc", subtitle: "Propre · Musqué · Subtil", category: "unisex", image: "https://images.unsplash.com/photo-1592945403244-b3fbafd7f539?auto=format&fit=crop&w=900&q=88", price: 40, prices: { 20: 24, 30: 40, 50: 49 }, badge: "Nouveau" },
-  { id: 5, name: "Bois Noir", subtitle: "Boisé · Fumé · Élégant", category: "men", image: "https://images.unsplash.com/photo-1595425970377-c9703cf48b6d?auto=format&fit=crop&w=900&q=88", price: 40, prices: { 20: 24, 30: 40, 50: 49 } },
-  { id: 6, name: "Fleur de Nuit", subtitle: "Floral · Vanillé · Sensuel", category: "women", image: "https://images.unsplash.com/photo-1590736969955-71cc94901144?auto=format&fit=crop&w=900&q=88", price: 40, prices: { 20: 24, 30: 40, 50: 49 } },
-  { id: 7, name: " Oud Mystique", subtitle: "Oud · Safran · Ambre", category: "oriental", image: "https://images.unsplash.com/photo-1595535373192-fc8935bacd89?auto=format&fit=crop&w=900&q=88", price: 40, prices: { 20: 24, 30: 40, 50: 49 } },
-  { id: 8, name: "Cèdre & Coton", subtitle: "Frais · Boisé · Mixte", category: "unisex", image: "https://images.unsplash.com/photo-1595425970377-c9703cf48b6d?auto=format&fit=crop&w=900&q=88", price: 40, prices: { 20: 24, 30: 40, 50: 49 } }
+  { id: 1, name: "Oud Royal", subtitle: "Boisé · Ambré · Intense", category: "men", image: "https://images.unsplash.com/photo-1594035910387-fea47794261f?auto=format&fit=crop&w=900&q=88", price: 40, prices: { 20: 24, 30: 40, 50: 49 }, descriptionAr: "عطر رجالي بطابع شرقي عميق، يجمع دفء العود مع لمسة عنبرية أنيقة. اختيار مناسب لمن يحب الحضور القوي والروائح الفخمة في المساء والمناسبات.", descriptionFr: "Une signature boisée et ambrée au caractère affirmé. Une fragrance chaleureuse et élégante, idéale pour les soirées et les grandes occasions.", notesAr: "الطابع: عود دافئ · عنبر · أخشاب", notesFr: "Accords : oud chaleureux · ambre · bois", badge: "Best-seller" },
+  { id: 2, name: "Rose Élégance", subtitle: "Floral · Musqué · Doux", category: "women", image: "https://images.unsplash.com/photo-1587017539504-67cf752f08b7?auto=format&fit=crop&w=900&q=88", price: 40, prices: { 20: 24, 30: 40, 50: 49 }, descriptionAr: "رائحة زهرية ناعمة تستحضر أناقة الورد، مع لمسة مسكية لطيفة تمنح إحساساً أنثوياً رقيقاً. مناسبة للاستعمال اليومي واللقاءات الهادئة.", descriptionFr: "Un accord floral délicat autour de la rose, adouci par une touche musquée. Féminin, élégant et facile à porter au quotidien.", notesAr: "الطابع: ورد · زهور ناعمة · مسك", notesFr: "Accords : rose · fleurs délicates · musc", badge: "Coup de cœur" },
+  { id: 3, name: "Ambre Sultan", subtitle: "Oriental · Épicé · Chaleureux", category: "oriental", image: "https://images.unsplash.com/photo-1615634260167-c8cdede054de?auto=format&fit=crop&w=900&q=88", price: 40, prices: { 20: 24, 30: 40, 50: 49 }, descriptionAr: "دفء شرقي غني بلمسات التوابل والعنبر. عطر يمنح إحساساً بالفخامة والدفء، ويلائم الأجواء الباردة والسهرات.", descriptionFr: "Un sillage oriental chaleureux où les épices rencontrent l’ambre. Une fragrance enveloppante, parfaite pour les soirées et les journées fraîches.", notesAr: "الطابع: عنبر · توابل · دفء شرقي", notesFr: "Accords : ambre · épices · chaleur orientale" },
+  { id: 4, name: "Musk Blanc", subtitle: "Propre · Musqué · Subtil", category: "unisex", image: "https://images.unsplash.com/photo-1592945403244-b3fbafd7f539?auto=format&fit=crop&w=900&q=88", price: 40, prices: { 20: 24, 30: 40, 50: 49 }, descriptionAr: "رائحة نظيفة وهادئة بطابع مسكي ناعم، تمنح إحساساً بالانتعاش والنظافة دون مبالغة. اختيار يومي أنيق ومناسب للجنسين.", descriptionFr: "Une sensation de fraîcheur propre et douce, portée par un accord musqué subtil. Discret et élégant, idéal au quotidien et pour tous.", notesAr: "الطابع: مسك أبيض · نظافة · انتعاش", notesFr: "Accords : musc blanc · propre · frais", badge: "Nouveau" },
+  { id: 5, name: "Bois Noir", subtitle: "Boisé · Fumé · Élégant", category: "men", image: "https://images.unsplash.com/photo-1595425970377-c9703cf48b6d?auto=format&fit=crop&w=900&q=88", price: 40, prices: { 20: 24, 30: 40, 50: 49 }, descriptionAr: "طابع خشبي عميق مع لمسة دخانية أنيقة. عطر لمن يفضل الروائح الهادئة والقوية في الوقت نفسه، مناسب للمساء والإطلالات الرسمية.", descriptionFr: "Un caractère boisé profond relevé d’une nuance fumée. Une fragrance sobre et sophistiquée, pensée pour les soirées et les styles élégants.", notesAr: "الطابع: أخشاب داكنة · لمسة دخانية · أناقة", notesFr: "Accords : bois sombres · nuance fumée · élégance" },
+  { id: 6, name: "Fleur de Nuit", subtitle: "Floral · Vanillé · Sensuel", category: "women", image: "https://images.unsplash.com/photo-1590736969955-71cc94901144?auto=format&fit=crop&w=900&q=88", price: 40, prices: { 20: 24, 30: 40, 50: 49 }, descriptionAr: "مزيج زهري ناعم بلمسة فانيليا دافئة، يوازن بين الرقة والجاذبية. مناسب للمواعيد والسهرات ولمن يحب الروائح الحلوة المتوازنة.", descriptionFr: "Un accord floral délicat enveloppé d’une douceur vanillée. Sensuel sans être excessif, idéal pour les rendez-vous et les soirées.", notesAr: "الطابع: زهور · فانيليا · دفء ناعم", notesFr: "Accords : fleurs · vanille · douceur chaleureuse" },
+  { id: 7, name: "Oud Mystique", subtitle: "Oud · Safran · Ambre", category: "oriental", image: "https://images.unsplash.com/photo-1595535373192-fc8935bacd89?auto=format&fit=crop&w=900&q=88", price: 40, prices: { 20: 24, 30: 40, 50: 49 }, descriptionAr: "نفحات شرقية مستوحاة من العود والزعفران والعنبر، بطابع غني وغامض يترك انطباعاً مميزاً. اختيار لمحبي العطور الشرقية الدافئة.", descriptionFr: "Une interprétation orientale autour d’accords de oud, de safran et d’ambre. Riche et mystérieuse, elle séduira les amateurs de sillages chaleureux.", notesAr: "الطابع: عود · زعفران · عنبر", notesFr: "Accords : oud · safran · ambre" },
+  { id: 8, name: "Cèdre & Coton", subtitle: "Frais · Boisé · Mixte", category: "unisex", image: "https://images.unsplash.com/photo-1595425970377-c9703cf48b6d?auto=format&fit=crop&w=900&q=88", price: 40, prices: { 20: 24, 30: 40, 50: 49 }, descriptionAr: "توازن بين انتعاش القطن ودفء خشب الأرز، برائحة نظيفة وخفيفة تناسب مختلف الأذواق والأوقات. عطر يومي للجنسين.", descriptionFr: "L’équilibre entre la fraîcheur du coton et la douceur boisée du cèdre. Un parfum mixte, léger et facile à porter en toute occasion.", notesAr: "الطابع: قطن منعش · أرز · أخشاب ناعمة", notesFr: "Accords : coton frais · cèdre · bois doux" },
 ];
+
+const productStory = (name: string) => products.find(p => p.name.trim() === String(name || "").trim());
 
 const copy = {
   ar: {
@@ -48,7 +54,7 @@ const copy = {
     footer: "عطرك… بصمتك التي لا تُنسى.", contact: "للطلب والاستفسار", categories: "المجموعات", follow: "تابعنا",
     select: "اختر عطرك", ml: "مل", currency: "DH", menu: "القائمة", closeMenu: "إغلاق القائمة",
     orderMessage: "مرحباً، أود طلب هذا العطر:"
-  },
+ , descriptionAr: "توازن بين انتعاش القطن ودفء خشب الأرز، برائحة نظيفة وخفيفة تناسب مختلف الأذواق والأوقات. عطر يومي للجنسين.", descriptionFr: "L’équilibre entre la fraîcheur du coton et la douceur boisée du cèdre. Un parfum mixte, léger et facile à porter en toute occasion.", notesAr: "الطابع: قطن منعش · أرز · أخشاب ناعمة", notesFr: "Accords : coton frais · cèdre · bois doux", },
   fr: {
     announcement: "L’élégance a son parfum. Trouvez le vôtre.",
     nav: ["Accueil", "Homme", "Femme", "Oriental", "Unisexe"],
@@ -89,7 +95,7 @@ export default function Storefront({ initialLocale }: { initialLocale: Locale })
   const [customerPhone, setCustomerPhone] = useState("");
   const [customerAddress, setCustomerAddress] = useState("");
   const [dbProducts, setDbProducts] = useState<Product[] | null>(null);
-  useEffect(() => { fetch("/api/products").then(r => r.ok ? r.json() : Promise.reject()).then(d => { if (d.products?.length) setDbProducts(d.products.map((p: any) => ({ id: Number(p.id), name: p.name, subtitle: p.subtitle || "", category: p.category, image: p.image || categoryImages.unisex, price: 40, prices: { 20: 24, 30: 40, 50: 49 }, variantIds: Object.fromEntries(p.variants.map((v: any) => [Number(v.size_ml), Number(v.id)])) }))); }).catch(() => {}); }, []);
+  useEffect(() => { fetch("/api/products").then(r => r.ok ? r.json() : Promise.reject()).then(d => { if (d.products?.length) setDbProducts(d.products.map((p: any) => ({ id: Number(p.id), name: p.name, subtitle: p.subtitle || "", category: p.category, image: p.image || categoryImages.unisex, descriptionAr: p.description || productStory(p.name)?.descriptionAr || "", descriptionFr: p.description || productStory(p.name)?.descriptionFr || "", notesAr: productStory(p.name)?.notesAr || "", notesFr: productStory(p.name)?.notesFr || "", price: 40, prices: { 20: 24, 30: 40, 50: 49 }, variantIds: Object.fromEntries(p.variants.map((v: any) => [Number(v.size_ml), Number(v.id)])) }))); }).catch(() => {}); }, []);
   const t = copy[locale];
   const rtl = locale === "ar";
   const catalog = dbProducts || products;
@@ -181,7 +187,7 @@ export default function Storefront({ initialLocale }: { initialLocale: Locale })
               {product.badge && <span className="product-badge">{product.badge}</span>}
               <span className="quick-add"><Plus size={18} /></span>
             </button>
-            <div className="product-info"><div><h3>{product.name}</h3><p>{product.subtitle}</p></div></div><div className="product-prices"><span>20ml <b>24 DH</b></span><span>30ml <b>40 DH</b></span><span>50ml <b>49 DH</b></span></div>
+            <div className="product-info"><div><h3>{product.name}</h3><p>{product.subtitle}</p><p className="product-teaser">{rtl ? product.descriptionAr : product.descriptionFr}</p></div></div><div className="product-prices"><span>20ml <b>24 DH</b></span><span>30ml <b>40 DH</b></span><span>50ml <b>49 DH</b></span></div>
             <button className="product-order" onClick={() => { setSelected(product); setSize(30); setQuantity(1); }}>{t.add} {rtl ? <ArrowLeft size={15} /> : <ArrowRight size={15} />}</button>
           </article>)}
         </div>
@@ -197,7 +203,7 @@ export default function Storefront({ initialLocale }: { initialLocale: Locale })
       {selected && <div className="modal-backdrop" onClick={() => setSelected(null)}><section className="order-modal" role="dialog" aria-modal="true" aria-label={t.select} onClick={e => e.stopPropagation()}>
         <button className="modal-close" onClick={() => setSelected(null)} aria-label={t.close}><X /></button>
         <div className="modal-image"><img src={selected.image} alt={selected.name} /></div>
-        <div className="modal-details"><span className="kicker">RIHETI — EAU DE PARFUM</span><h2>{selected.name}</h2><p>{selected.subtitle}</p>
+        <div className="modal-details"><span className="kicker">RIHETI — EAU DE PARFUM</span><h2>{selected.name}</h2><p>{selected.subtitle}</p><div className="product-story"><p>{rtl ? selected.descriptionAr : selected.descriptionFr}</p><div className="product-notes"><b>{rtl ? "الطابع العطري" : "Univers olfactif"}</b><span>{rtl ? selected.notesAr : selected.notesFr}</span></div></div>
           <div className="choice-block"><label>{rtl ? "الاسم الكامل" : "Nom complet"}</label><input required value={customerName} onChange={e=>setCustomerName(e.target.value)} className="customer-field" /></div>
           <div className="choice-block"><label>{rtl ? "رقم الهاتف" : "Téléphone"}</label><input required value={customerPhone} onChange={e=>setCustomerPhone(e.target.value)} className="customer-field" /></div>
           <div className="choice-block"><label>{rtl ? "عنوان التوصيل" : "Adresse de livraison"}</label><input value={customerAddress} onChange={e=>setCustomerAddress(e.target.value)} className="customer-field" /></div>
