@@ -199,7 +199,7 @@ export default function Storefront({ initialLocale, catalogOnly = false }: { ini
       `• ${t.quantity}: ${quantity}`,
       `• ${rtl ? "الثمن التقريبي" : "Prix indicatif"}: ${(selected.prices?.[size] ?? 40) * quantity} DH`
     ].join("\n");
-    window.open(`https://wa.me/212664838263?text=${encodeURIComponent(message)}`, "_blank", "noopener,noreferrer");
+    window.location.assign(`https://wa.me/212664838263?text=${encodeURIComponent(message)}`);
     setSelected(null);
     setThankYou(true);
   }
