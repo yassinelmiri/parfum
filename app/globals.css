@@ -300,3 +300,31 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid var(-
 @keyframes fragrance-ring{0%{opacity:.7;transform:scale(.25)}100%{opacity:0;transform:scale(3.8)}}
 @keyframes fragrance-droplet{0%{opacity:0;transform:translate(0,0) scale(.2)}14%{opacity:.98}72%{opacity:.65}100%{opacity:0;transform:translate(var(--dx),var(--dy)) scale(var(--size))}}
 @media(prefers-reduced-motion:reduce){.fragrance-spray:before,.fragrance-spray:after,.fragrance-spray i{animation-duration:.01ms}}
+
+
+/* Riheti — interactive fragrance finder section */
+.fragrance-finder{padding:72px 0 76px;display:grid;grid-template-columns:minmax(240px,.8fr) minmax(0,1.2fr);gap:34px;align-items:center}
+.finder-intro .kicker{color:#a78656;font-size:9px;letter-spacing:2px}
+.finder-intro h2{margin:14px 0 12px;font:500 clamp(29px,4vw,43px)/1.25 var(--serif);color:#211e19}
+.finder-intro p{max-width:390px;color:#777;font-size:13px;line-height:1.9}
+.finder-panel{padding:27px;background:linear-gradient(145deg,#fbf9f5,#f2ede4);border:1px solid #e9e1d4}
+.finder-step{display:flex;gap:16px;margin-bottom:23px}
+.finder-step>span{flex:0 0 30px;width:30px;height:30px;border:1px solid #c7ad83;border-radius:50%;display:grid;place-items:center;color:#96764a;font-size:10px}
+.finder-step>div{flex:1;min-width:0}
+.finder-step b{display:block;margin:3px 0 13px;color:#332c22;font-size:13px}
+.finder-options{display:flex;flex-wrap:wrap;gap:8px}
+.finder-option{min-height:39px;padding:9px 13px;border:1px solid #ded6c9;background:#fff;color:#645b4e;font:inherit;font-size:11px;cursor:pointer;transition:.2s}
+.finder-option:hover,.finder-option.selected{border-color:#ad8c5d;background:#eee5d7;color:#5d4527}
+.finder-submit{display:inline-flex;align-items:center;justify-content:center;gap:9px;min-height:45px;padding:12px 20px}
+.finder-result{margin-top:23px;padding-top:20px;border-top:1px solid #ded6c9}
+.finder-result>.kicker{font-size:9px;letter-spacing:1.5px;color:#9a7b50}
+.finder-result-products{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:13px}
+.finder-product{display:flex;align-items:center;gap:10px;min-width:0;padding:9px;border:1px solid #e5dccf;background:#fff;text-align:start;color:#30291f}
+.finder-product img{width:54px;height:64px;object-fit:cover}
+.finder-product span{display:flex;flex:1;min-width:0;flex-direction:column;gap:4px}
+.finder-product b{font:500 15px var(--serif)}
+.finder-product small{font-size:9px;color:#888}
+.finder-product strong{font-size:10px;color:#9a7b50}
+.finder-product>svg{flex:0 0 auto;color:#9a7b50}
+@media(max-width:760px){.fragrance-finder{grid-template-columns:1fr;gap:17px;padding:46px 0 50px}.finder-intro{text-align:center}.finder-intro p{margin-inline:auto}.finder-panel{padding:20px 15px}.finder-result-products{grid-template-columns:1fr}.finder-product{min-height:78px}}
+@media(prefers-reduced-motion:reduce){.finder-option{transition:none}}
