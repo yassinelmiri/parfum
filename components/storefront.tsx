@@ -190,7 +190,7 @@ export default function Storefront({ initialLocale }: { initialLocale: Locale })
       <section className="quote-section"><span className="kicker">L’ESSENCE DE RIHETI</span><p>« Le parfum est la forme la plus intense du souvenir. »</p><span className="quote-line" /></section>
 
       <footer className="footer">
-        <div className="footer-main"><div className="footer-brand"><a className="brand brand-light" href="#"><span className="brand-mark">N.</span><span>Riheti<small>MAISON DE PARFUM</small></span></a><p>{t.footer}</p></div><div><h4>{t.categories}</h4>{categoryKeys.map(key => <button className="footer-link" key={key} onClick={() => chooseCategory(key)}>{categoryTitle(key)}</button>)}</div><div><h4>{t.contact}</h4><a className="footer-link" href="https://wa.me/212664838263" target="_blank" rel="noreferrer">WhatsApp · 0664838263</a><span className="footer-link">Maroc</span></div></div>
+        <div className="footer-main"><div className="footer-brand"><a className="brand brand-light" href="#"><span className="brand-mark">R.</span><span>Riheti<small>MAISON DE PARFUM</small></span></a><p>{t.footer}</p></div><div><h4>{t.categories}</h4>{categoryKeys.map(key => <button className="footer-link" key={key} onClick={() => chooseCategory(key)}>{categoryTitle(key)}</button>)}</div><div><h4>{t.contact}</h4><a className="footer-link" href="https://wa.me/212664838263" target="_blank" rel="noreferrer">WhatsApp · 0664838263</a><span className="footer-link">Maroc</span></div></div>
         <div className="footer-bottom"><span>© {new Date().getFullYear()} Riheti — MAISON DE PARFUM</span><span>CRAFTED WITH ELEGANCE</span></div>
       </footer>
 
@@ -210,7 +210,7 @@ export default function Storefront({ initialLocale }: { initialLocale: Locale })
       </section></div>}
 
       {thankYou && <div className="modal-backdrop thank-backdrop" onClick={() => setThankYou(false)}><section className="thank-modal" role="dialog" aria-modal="true" onClick={e => e.stopPropagation()}>
-        <span className="thank-icon"><Check size={30} /></span><span className="kicker">NOIR — MAISON DE PARFUM</span><h2>{t.thankTitle}</h2><p>{t.thankText}</p><button className="primary-button dark-button" onClick={() => setThankYou(false)}>{t.continue}</button>
+        <span className="thank-icon"><Check size={30} /></span><span className="kicker">RIHETI — MAISON DE PARFUM</span><h2>{t.thankTitle}</h2><p>{t.thankText}</p><button className="primary-button dark-button" onClick={() => setThankYou(false)}>{t.continue}</button>
       </section></div>}
     </main>
   );
